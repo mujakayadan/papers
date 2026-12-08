@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Publish a LaTeX paper to Zenodo using the pre-reserved DOI workflow.
 
@@ -107,30 +107,67 @@ if ($DryRun) {
     return
 }
 
+if (-not $DryRun) {
+    $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+    if ($isAdmin) {
+        throw "Do not run as Administrator: MiKTeX pdflatex refuses elevated privileges. Open a standard PowerShell window."
+    }
+}
+
 $headers = @{
     Authorization  = "Bearer $token"
     "Content-Type" = "application/json"
 }
 
-$metadata = @{
-    title            = $Title
-    upload_type      = "publication"
-    publication_type = "article"
-    description      = $Description
-    creators         = @(@{ name = $Author })
-    prereserve_doi   = $true
-}
-if ($Keywords -and $Keywords.Count -gt 0) {
-    $metadata.keywords = $Keywords
+$expectedDoiPrefix = if ($Sandbox) { "10.5072" } else { "10.5281" }
+$doiPattern = [regex]::Escape($expectedDoiPrefix) + '/zenodo\.(\d+)'
+$existingDoi = $null
+$existingDepId = $null
+if ($metaObj -and $metaObj.doi -and ([string]$metaObj.doi -match $doiPattern)) {
+    $existingDoi = $Matches[0]
+    $existingDepId = $Matches[1]
+} elseif ($texContent -match $doiPattern) {
+    $existingDoi = $Matches[0]
+    $existingDepId = $Matches[1]
 }
 
-$createBody = @{ metadata = $metadata } | ConvertTo-Json -Depth 6
-Write-Host "1. Creating draft deposition with prereserve_doi=true..."
-$deposition = Invoke-RestMethod -Method Post -Uri "$baseUrl/api/deposit/depositions" -Headers $headers -Body $createBody
+$depId = $null
+$bucketUrl = $null
+$reservedDoi = $null
 
-$depId = $deposition.id
-$bucketUrl = $deposition.links.bucket
-$reservedDoi = $deposition.metadata.prereserve_doi.doi
+if ($existingDepId) {
+    Write-Host "1. Found existing Zenodo DOI ($existingDoi); checking deposition $existingDepId..."
+    $existing = Invoke-RestMethod -Method Get -Uri "$baseUrl/api/deposit/depositions/$existingDepId" -Headers @{ Authorization = "Bearer $token" }
+    if ($existing.submitted -eq $true) {
+        $liveDoi = if ($existing.doi) { $existing.doi } else { $existingDoi }
+        Write-Host "Already published: https://doi.org/$liveDoi — skipping."
+        return
+    }
+    $depId = $existing.id
+    $bucketUrl = $existing.links.bucket
+    $reservedDoi = if ($existing.metadata.prereserve_doi.doi) { $existing.metadata.prereserve_doi.doi } else { $existingDoi }
+    Write-Host "   Reusing draft deposition $depId (reserved DOI: $reservedDoi)"
+} else {
+    $metadata = @{
+        title            = $Title
+        upload_type      = "publication"
+        publication_type = "article"
+        description      = $Description
+        creators         = @(@{ name = $Author })
+        prereserve_doi   = $true
+    }
+    if ($Keywords -and $Keywords.Count -gt 0) {
+        $metadata.keywords = $Keywords
+    }
+
+    $createBody = @{ metadata = $metadata } | ConvertTo-Json -Depth 6
+    Write-Host "1. Creating draft deposition with prereserve_doi=true..."
+    $deposition = Invoke-RestMethod -Method Post -Uri "$baseUrl/api/deposit/depositions" -Headers $headers -Body $createBody
+
+    $depId = $deposition.id
+    $bucketUrl = $deposition.links.bucket
+    $reservedDoi = $deposition.metadata.prereserve_doi.doi
+}
 
 if ([string]::IsNullOrWhiteSpace($reservedDoi) -or [string]::IsNullOrWhiteSpace($bucketUrl)) {
     throw "Zenodo response missing prereserve_doi.doi or links.bucket"
@@ -148,22 +185,27 @@ if (Test-Path $metaPath) {
 
 # Stamp DOI into main.tex inside \date{...} (stripped by blog AST importer, rendered by pdflatex)
 $doiTexSnippet = "DOI: \href{https://doi.org/$reservedDoi}{$reservedDoi}"
-if ($texContent -match 'https://doi\.org/[^\s\}]+') {
-    $updatedTex = [regex]::Replace($texContent, 'https://doi\.org/[^\s\}]+', "https://doi.org/$reservedDoi")
-    $updatedTex = [regex]::Replace($updatedTex, '\{10\.[0-9]+/zenodo\.[0-9]+\}', "{$reservedDoi}")
-} elseif ($texContent -match '\\date\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}') {
-    $existingDate = $Matches[1].Trim()
-    $newDate = if ([string]::IsNullOrWhiteSpace($existingDate)) {
-        "\date{$doiTexSnippet}"
-    } else {
-        "\date{$existingDate \quad $doiTexSnippet}"
-    }
-    $updatedTex = [regex]::Replace($texContent, '\\date\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}', [System.Text.RegularExpressions.MatchEvaluator]{ param($m) $newDate }, 1)
+if ($texContent -match [regex]::Escape($reservedDoi)) {
+    $updatedTex = $texContent
+    Write-Host "2b. DOI already present in $texPath"
 } else {
-    $updatedTex = $texContent -replace '(\\begin\{document\})', "\date{\today \quad $doiTexSnippet}`n`$1"
+    if ($texContent -match 'https://doi\.org/[^\s\}]+') {
+        $updatedTex = [regex]::Replace($texContent, 'https://doi\.org/[^\s\}]+', "https://doi.org/$reservedDoi")
+        $updatedTex = [regex]::Replace($updatedTex, '\{10\.[0-9]+/zenodo\.[0-9]+\}', "{$reservedDoi}")
+    } elseif ($texContent -match '\\date\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}') {
+        $existingDate = $Matches[1].Trim()
+        $newDate = if ([string]::IsNullOrWhiteSpace($existingDate)) {
+            "\date{$doiTexSnippet}"
+        } else {
+            "\date{$existingDate \quad $doiTexSnippet}"
+        }
+        $updatedTex = [regex]::Replace($texContent, '\\date\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}', [System.Text.RegularExpressions.MatchEvaluator]{ param($m) $newDate }, 1)
+    } else {
+        $updatedTex = $texContent -replace '(\\begin\{document\})', "\date{\today \quad $doiTexSnippet}`n`$1"
+    }
+    [System.IO.File]::WriteAllText($texPath, $updatedTex, (New-Object System.Text.UTF8Encoding $false))
+    Write-Host "2b. Stamped DOI into $texPath"
 }
-[System.IO.File]::WriteAllText($texPath, $updatedTex, (New-Object System.Text.UTF8Encoding $false))
-Write-Host "2b. Stamped DOI into $texPath"
 
 # 3. Recompile PDF
 Write-Host "3. Recompiling $pdfFileName..."
