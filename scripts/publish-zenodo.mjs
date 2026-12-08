@@ -146,7 +146,10 @@ function compilePdf(resolvedDir, texFile, texContent) {
 }
 
 async function zenodoRequest(url, { method = "GET", token, body, rawBytes } = {}) {
-  const headers = { Authorization: `Bearer ${token}` };
+  const headers = {
+    Authorization: `Bearer ${token}`,
+    "User-Agent": "mujakayadan-papers-publisher/1.0 (+https://github.com/mujakayadan/papers)",
+  };
   let fetchBody;
   if (body !== undefined) {
     headers["Content-Type"] = "application/json";
