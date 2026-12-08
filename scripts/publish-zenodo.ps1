@@ -1,0 +1,212 @@
+<#
+.SYNOPSIS
+    Publish a LaTeX paper to Zenodo using the pre-reserved DOI workflow.
+
+.DESCRIPTION
+    1. Creates a draft deposition with prereserve_doi=true to obtain a reserved DOI.
+    2. Stamps the reserved DOI into meta.json (if present) and main.tex (\date{...}).
+    3. Recompiles main.pdf with pdflatex (+ bibtex/biber if .bib exists).
+    4. Uploads main.pdf to the Zenodo bucket and publishes (unless -SkipPublish).
+#>
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory = $true)]
+    [string]$PaperDir,
+
+    [string]$Title,
+
+    [string]$Description,
+
+    [string]$Author = "Muja Kayadan",
+
+    [string[]]$Keywords,
+
+    [string]$TexFile = "main.tex",
+
+    [switch]$Sandbox,
+
+    [switch]$DryRun,
+
+    [switch]$SkipPublish
+)
+
+$ErrorActionPreference = "Stop"
+
+$resolvedDir = (Resolve-Path -Path $PaperDir).Path
+$texPath = Join-Path $resolvedDir $TexFile
+if (-not (Test-Path $texPath) -and $TexFile -eq "main.tex" -and (Test-Path (Join-Path $resolvedDir "paper.tex"))) {
+    $TexFile = "paper.tex"
+    $texPath = Join-Path $resolvedDir $TexFile
+}
+$jobName = [System.IO.Path]::GetFileNameWithoutExtension($TexFile)
+$pdfFileName = "$jobName.pdf"
+$pdfPath = Join-Path $resolvedDir $pdfFileName
+$metaPath = Join-Path $resolvedDir "meta.json"
+
+if (-not (Test-Path $texPath)) {
+    throw "$TexFile not found in $resolvedDir"
+}
+
+$texContent = Get-Content -Path $texPath -Raw -Encoding UTF8
+$metaObj = $null
+if (Test-Path $metaPath) {
+    $metaObj = Get-Content -Path $metaPath -Raw -Encoding UTF8 | ConvertFrom-Json
+}
+
+if ([string]::IsNullOrWhiteSpace($Title)) {
+    if ($metaObj -and $metaObj.title) {
+        $Title = [string]$metaObj.title
+    } elseif ($texContent -match '\\title\{([^{}]+(?:\{[^{}]*\}[^{}]*)*)\}') {
+        $Title = ($Matches[1] -replace '\s+', ' ').Trim()
+    } else {
+        throw "Could not determine -Title from parameter, meta.json, or main.tex"
+    }
+}
+
+if ([string]::IsNullOrWhiteSpace($Description)) {
+    if ($texContent -match '(?s)\\begin\{abstract\}(.*?)\\end\{abstract\}') {
+        $Description = ($Matches[1] -replace '\s+', ' ').Trim()
+    } else {
+        $Description = $Title
+    }
+}
+
+if ((-not $Keywords -or $Keywords.Count -eq 0) -and $metaObj -and $metaObj.tags) {
+    $Keywords = @($metaObj.tags | ForEach-Object { [string]$_ })
+}
+
+$baseUrl = if ($Sandbox) { "https://sandbox.zenodo.org" } else { "https://zenodo.org" }
+
+$token = $env:ZENODO_TOKEN
+if ([string]::IsNullOrWhiteSpace($token)) {
+    $token = [Environment]::GetEnvironmentVariable("ZENODO_TOKEN", "User")
+}
+if ([string]::IsNullOrWhiteSpace($token) -and -not $DryRun) {
+    throw "ZENODO_TOKEN is not set in environment or User variables."
+}
+
+Write-Host "PaperDir    : $resolvedDir"
+Write-Host "Target      : $baseUrl"
+Write-Host "Title       : $Title"
+Write-Host "Author      : $Author"
+if ($Keywords -and $Keywords.Count -gt 0) {
+    Write-Host "Keywords    : $($Keywords -join ', ')"
+}
+
+if ($DryRun) {
+    $sampleDoi = if ($Sandbox) { "10.5072/zenodo.000000" } else { "10.5281/zenodo.000000" }
+    Write-Host "[DryRun] 1. POST $baseUrl/api/deposit/depositions (prereserve_doi=true)"
+    Write-Host "[DryRun] 2. Stamp reserved DOI ($sampleDoi) into meta.json (if present) and $TexFile"
+    Write-Host "[DryRun] 3. Recompile $pdfFileName via pdflatex (+ bibtex/biber if .bib exists) in $resolvedDir"
+    Write-Host "[DryRun] 4. PUT <bucketUrl>/$pdfFileName"
+    if ($SkipPublish) {
+        Write-Host "[DryRun] 5. SkipPublish set; leaving deposition as draft"
+    } else {
+        Write-Host "[DryRun] 5. POST $baseUrl/api/deposit/depositions/<id>/actions/publish"
+    }
+    return
+}
+
+$headers = @{
+    Authorization  = "Bearer $token"
+    "Content-Type" = "application/json"
+}
+
+$metadata = @{
+    title            = $Title
+    upload_type      = "publication"
+    publication_type = "article"
+    description      = $Description
+    creators         = @(@{ name = $Author })
+    prereserve_doi   = $true
+}
+if ($Keywords -and $Keywords.Count -gt 0) {
+    $metadata.keywords = $Keywords
+}
+
+$createBody = @{ metadata = $metadata } | ConvertTo-Json -Depth 6
+Write-Host "1. Creating draft deposition with prereserve_doi=true..."
+$deposition = Invoke-RestMethod -Method Post -Uri "$baseUrl/api/deposit/depositions" -Headers $headers -Body $createBody
+
+$depId = $deposition.id
+$bucketUrl = $deposition.links.bucket
+$reservedDoi = $deposition.metadata.prereserve_doi.doi
+
+if ([string]::IsNullOrWhiteSpace($reservedDoi) -or [string]::IsNullOrWhiteSpace($bucketUrl)) {
+    throw "Zenodo response missing prereserve_doi.doi or links.bucket"
+}
+Write-Host "   Deposition ID : $depId"
+Write-Host "   Reserved DOI  : $reservedDoi"
+
+# 2. Stamp DOI into meta.json (if present)
+if (Test-Path $metaPath) {
+    $metaJson = Get-Content -Path $metaPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    $metaJson | Add-Member -NotePropertyName "doi" -NotePropertyValue $reservedDoi -Force
+    $metaJson | ConvertTo-Json -Depth 6 | Set-Content -Path $metaPath -Encoding UTF8
+    Write-Host "2a. Stamped doi into $metaPath"
+}
+
+# Stamp DOI into main.tex inside \date{...} (stripped by blog AST importer, rendered by pdflatex)
+$doiTexSnippet = "DOI: \href{https://doi.org/$reservedDoi}{$reservedDoi}"
+if ($texContent -match 'https://doi\.org/[^\s\}]+') {
+    $updatedTex = [regex]::Replace($texContent, 'https://doi\.org/[^\s\}]+', "https://doi.org/$reservedDoi")
+    $updatedTex = [regex]::Replace($updatedTex, '\{10\.[0-9]+/zenodo\.[0-9]+\}', "{$reservedDoi}")
+} elseif ($texContent -match '\\date\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}') {
+    $existingDate = $Matches[1].Trim()
+    $newDate = if ([string]::IsNullOrWhiteSpace($existingDate)) {
+        "\date{$doiTexSnippet}"
+    } else {
+        "\date{$existingDate \quad $doiTexSnippet}"
+    }
+    $updatedTex = [regex]::Replace($texContent, '\\date\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}', [System.Text.RegularExpressions.MatchEvaluator]{ param($m) $newDate }, 1)
+} else {
+    $updatedTex = $texContent -replace '(\\begin\{document\})', "\date{\today \quad $doiTexSnippet}`n`$1"
+}
+[System.IO.File]::WriteAllText($texPath, $updatedTex, (New-Object System.Text.UTF8Encoding $false))
+Write-Host "2b. Stamped DOI into $texPath"
+
+# 3. Recompile PDF
+Write-Host "3. Recompiling $pdfFileName..."
+Push-Location $resolvedDir
+try {
+    & pdflatex -interaction=nonstopmode -halt-on-error $TexFile | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "pdflatex pass 1 failed" }
+
+    $hasBib = (Get-ChildItem -Path $resolvedDir -Filter "*.bib" -File | Measure-Object).Count -gt 0
+    if ($hasBib) {
+        if ($updatedTex -match '\\addbibresource') {
+            & biber $jobName | Out-Null
+        } else {
+            & bibtex $jobName | Out-Null
+        }
+    }
+
+    & pdflatex -interaction=nonstopmode -halt-on-error $TexFile | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "pdflatex pass 2 failed" }
+    & pdflatex -interaction=nonstopmode -halt-on-error $TexFile | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "pdflatex pass 3 failed" }
+} finally {
+    Pop-Location
+}
+
+if (-not (Test-Path $pdfPath)) {
+    throw "Compiled $pdfFileName not found at $pdfPath"
+}
+
+# 4. Upload PDF to bucket
+Write-Host "4. Uploading $pdfFileName to Zenodo bucket..."
+$uploadHeaders = @{
+    Authorization  = "Bearer $token"
+    "Content-Type" = "application/octet-stream"
+}
+Invoke-RestMethod -Method Put -Uri "$bucketUrl/$pdfFileName" -Headers $uploadHeaders -InFile $pdfPath | Out-Null
+
+# 5. Publish unless -SkipPublish
+if ($SkipPublish) {
+    Write-Host "5. -SkipPublish set. Draft left at: $baseUrl/deposit/$depId (reserved DOI: $reservedDoi)"
+} else {
+    Write-Host "5. Publishing deposition $depId..."
+    $pubHeaders = @{ Authorization = "Bearer $token" }
+    $published = Invoke-RestMethod -Method Post -Uri "$baseUrl/api/deposit/depositions/$depId/actions/publish" -Headers $pubHeaders
+    Write-Host "Published! Live DOI: https://doi.org/$($published.doi)"
+}
