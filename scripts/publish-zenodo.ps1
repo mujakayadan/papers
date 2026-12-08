@@ -184,14 +184,15 @@ if (Test-Path $metaPath) {
 }
 
 # Stamp DOI into main.tex inside \date{...} (stripped by blog AST importer, rendered by pdflatex)
-$doiTexSnippet = "DOI: \href{https://doi.org/$reservedDoi}{$reservedDoi}"
+$doiTexSnippet = "DOI: \texttt{$reservedDoi}"
 if ($texContent -match [regex]::Escape($reservedDoi)) {
     $updatedTex = $texContent
     Write-Host "2b. DOI already present in $texPath"
 } else {
-    if ($texContent -match 'https://doi\.org/[^\s\}]+') {
-        $updatedTex = [regex]::Replace($texContent, 'https://doi\.org/[^\s\}]+', "https://doi.org/$reservedDoi")
-        $updatedTex = [regex]::Replace($updatedTex, '\{10\.[0-9]+/zenodo\.[0-9]+\}', "{$reservedDoi}")
+    if ($texContent -match '\\href\{https://doi\.org/[^\s\}]+\}\{10\.[0-9]+/zenodo\.[0-9]+\}') {
+        $updatedTex = [regex]::Replace($texContent, '\\href\{https://doi\.org/[^\s\}]+\}\{10\.[0-9]+/zenodo\.[0-9]+\}', "\texttt{$reservedDoi}")
+    } elseif ($texContent -match '\\texttt\{10\.[0-9]+/zenodo\.[0-9]+\}') {
+        $updatedTex = [regex]::Replace($texContent, '\\texttt\{10\.[0-9]+/zenodo\.[0-9]+\}', "\texttt{$reservedDoi}")
     } elseif ($texContent -match '\\date\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}') {
         $existingDate = $Matches[1].Trim()
         $newDate = if ([string]::IsNullOrWhiteSpace($existingDate)) {
@@ -211,22 +212,35 @@ if ($texContent -match [regex]::Escape($reservedDoi)) {
 Write-Host "3. Recompiling $pdfFileName..."
 Push-Location $resolvedDir
 try {
-    & pdflatex -interaction=nonstopmode -halt-on-error $TexFile | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw "pdflatex pass 1 failed" }
+    $p1Out = & pdflatex -interaction=nonstopmode -halt-on-error $TexFile 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        $p1Out | Select-Object -Last 20 | ForEach-Object { Write-Host $_ }
+        throw "pdflatex pass 1 failed"
+    }
 
     $hasBib = (Get-ChildItem -Path $resolvedDir -Filter "*.bib" -File | Measure-Object).Count -gt 0
     if ($hasBib) {
         if ($updatedTex -match '\\addbibresource') {
-            & biber $jobName | Out-Null
+            $bibOut = & biber $jobName 2>&1
         } else {
-            & bibtex $jobName | Out-Null
+            $bibOut = & bibtex $jobName 2>&1
+        }
+        if ($LASTEXITCODE -ne 0) {
+            $bibOut | Select-Object -Last 20 | ForEach-Object { Write-Host $_ }
+            throw "bibtex/biber failed"
         }
     }
 
-    & pdflatex -interaction=nonstopmode -halt-on-error $TexFile | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw "pdflatex pass 2 failed" }
-    & pdflatex -interaction=nonstopmode -halt-on-error $TexFile | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw "pdflatex pass 3 failed" }
+    $p2Out = & pdflatex -interaction=nonstopmode -halt-on-error $TexFile 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        $p2Out | Select-Object -Last 20 | ForEach-Object { Write-Host $_ }
+        throw "pdflatex pass 2 failed"
+    }
+    $p3Out = & pdflatex -interaction=nonstopmode -halt-on-error $TexFile 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        $p3Out | Select-Object -Last 20 | ForEach-Object { Write-Host $_ }
+        throw "pdflatex pass 3 failed"
+    }
 } finally {
     Pop-Location
 }

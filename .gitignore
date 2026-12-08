@@ -10,6 +10,8 @@
 *.toc
 *.lof
 *.lot
+*.bcf
+*.run.xml
 
 # Python / OS / Editor temp files
 __pycache__/

@@ -1,16 +1,19 @@
-{
-  "slug": "antarctica-mu-hypothesis",
-  "kind": "paper",
-  "title": "Antarctica as the Hypothetical Lost Continent of Mu",
-  "date": "2026-12",
-  "authors": ["Muja Kayadan"],
-  "tags": [
-    "Paleoclimatology",
-    "Antarctica",
-    "Human Origins",
-    "Geophysics",
-    "Exploratory Hypothesis"
-  ],
-  "repoUrl": "https://github.com/mujakayadan/papers",
-  "bibtexKey": "kayadan2026antarctica"
+﻿{
+    "slug":  "antarctica-mu-hypothesis",
+    "kind":  "paper",
+    "title":  "Antarctica as the Hypothetical Lost Continent of Mu",
+    "date":  "2026-12",
+    "authors":  [
+                    "Muja Kayadan"
+                ],
+    "tags":  [
+                 "Paleoclimatology",
+                 "Antarctica",
+                 "Human Origins",
+                 "Geophysics",
+                 "Exploratory Hypothesis"
+             ],
+    "repoUrl":  "https://github.com/mujakayadan/papers",
+    "bibtexKey":  "kayadan2026antarctica",
+    "doi":  "10.5281/zenodo.24987910"
 }
