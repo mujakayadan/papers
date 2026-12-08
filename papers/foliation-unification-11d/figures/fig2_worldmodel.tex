@@ -1,0 +1,86 @@
+\documentclass[tikz,border=10pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{arrows.meta,positioning,calc,backgrounds,fit}
+
+\definecolor{pinnBg}{HTML}{FDF2F2}
+\definecolor{pinnEdge}{HTML}{A61C1C}
+\definecolor{ssBg}{HTML}{DCE8F7}
+\definecolor{ssEdge}{HTML}{2B5C8F}
+\definecolor{discBg}{HTML}{E2EFDA}
+\definecolor{discEdge}{HTML}{38761D}
+\definecolor{priorBg}{HTML}{FCE5CD}
+\definecolor{priorEdge}{HTML}{C06000}
+
+\begin{document}
+\begin{tikzpicture}[
+  >=Stealth,
+  font=\small,
+  box/.style={draw, rounded corners=3pt, align=center, inner sep=6pt, minimum height=1.25cm},
+  arr/.style={->, very thick, black!70}
+]
+
+% ============================================================
+% ROW 1: Traditional PINN (Contrast)
+% ============================================================
+\node[anchor=west, font=\bfseries, pinnEdge] at (0, 2.95)
+  {(a) Physics-Informed Neural Network (PINN): Hardcoded Equations};
+
+\node[box, draw=pinnEdge, fill=pinnBg, anchor=west, text width=3.5cm] (p_in) at (0, 2.0) {
+  \textbf{Input Data}\\
+  \scriptsize Coordinates $(t, \mathbf{x})$
+};
+\node[box, draw=pinnEdge, fill=pinnBg, right=9mm of p_in, text width=4.6cm] (p_res) {
+  \textbf{Hardcoded PDE Residual}\\
+  \scriptsize $\mathcal{L}_{\mathrm{PINN}} = \|\mathcal{D}_{\mathrm{known}}[u_\theta]\|^2$
+};
+\node[box, draw=pinnEdge, fill=pinnBg, right=9mm of p_res, text width=3.8cm] (p_out) {
+  \textbf{Output}\\
+  \scriptsize Solves known PDE only
+};
+
+\draw[arr] (p_in) -- (p_res);
+\draw[arr] (p_res) -- (p_out);
+
+% ============================================================
+% ROW 2: Self-Supervised Neural Physics Engine (Theorem 5)
+% ============================================================
+\node[anchor=west, font=\bfseries, ssEdge] at (0, 0.70)
+  {(b) Self-Supervised Neural Physics Engine (Theorem 5): Zero Hardcoded PDEs};
+
+\node[box, draw=ssEdge, fill=ssBg, anchor=west, text width=3.5cm] (s_in) at (0, -0.35) {
+  \textbf{Raw Trajectories}\\
+  \scriptsize $(r, \phi, \dot{r}, \dot{\phi}, \dot{t})$ only
+};
+\node[box, draw=ssEdge, fill=ssBg, right=9mm of s_in, text width=4.6cm] (s_loss) {
+  \textbf{Variance Minimization}\\
+  \scriptsize $\min_\theta \mathrm{Var}_{\mathrm{traj}}[\mathcal{I}_\theta(q,\dot{q})]$
+};
+\node[box, draw=discEdge, fill=discBg, right=9mm of s_loss, text width=3.8cm] (s_disc) {
+  \textbf{Discovered Physics}\\
+  \scriptsize $p_{\mathrm{ang}} = 2.000000$\\
+  $f_\theta(r) = 1 - 1.000000/r$
+};
+
+\draw[arr] (s_in) -- (s_loss);
+\draw[arr] (s_loss) -- (s_disc);
+
+% ============================================================
+% ROW 3: Invertible Gauge Flow & Identifiability Prior Gate
+% ============================================================
+\node[box, draw=discEdge, fill=discBg, below=8mm of s_loss, text width=4.6cm] (s_gp) {
+  \textbf{Invertible Symmetry Flow}\\
+  \scriptsize Gullstrand--Painlev\'e $g_{rr}^{\mathrm{GP}} = -1$
+};
+
+\node[box, draw=priorEdge, fill=priorBg, right=9mm of s_gp, text width=3.8cm] (s_prior) {
+  \textbf{Identifiability Priors}\\
+  \scriptsize Fix scale $(r, r_s) \mapsto (\kappa r, \kappa r_s)$\\
+  Unitarity \& $\mathrm{Diff}_{\mathcal{F}}$ causality
+};
+
+\draw[arr] (s_loss) -- (s_gp);
+\draw[arr] (s_gp) -- (s_prior);
+\draw[arr] (s_disc) -- (s_prior);
+
+\end{tikzpicture}
+\end{document}

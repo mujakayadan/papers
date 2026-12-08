@@ -1,0 +1,110 @@
+\documentclass[tikz,border=10pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{arrows.meta,positioning,calc,backgrounds,fit,decorations.pathreplacing}
+
+\definecolor{bulkBg}{HTML}{F4F7FB}
+\definecolor{bulkEdge}{HTML}{3B6998}
+\definecolor{waveA}{HTML}{2B5C8F}
+\definecolor{waveB}{HTML}{C06000}
+\definecolor{detFill}{HTML}{E2EFDA}
+\definecolor{detEdge}{HTML}{38761D}
+\definecolor{nogoBg}{HTML}{FDF2F2}
+\definecolor{nogoEdge}{HTML}{A61C1C}
+
+\begin{document}
+\begin{tikzpicture}[
+  >=Stealth,
+  font=\small,
+  box/.style={draw, rounded corners=3pt, align=center, inner sep=6pt},
+  barrier/.style={fill=black!75, draw=black}
+]
+
+% ============================================================
+% PANEL A: Extended 5D Bulk Mode & 3D Double-Slit Interference
+% ============================================================
+\node[anchor=north west, font=\bfseries] at (-0.1, 5.55)
+  {(a) 5D Field Projection on Brane ($w = w_b$)};
+
+% Bulk region box (widened to 9.55 so all labels sit comfortably inside)
+\draw[bulkEdge, thick, fill=bulkBg, rounded corners=4pt]
+  (0.0, -0.15) rectangle (9.55, 5.05);
+
+% Incoming 5D plane wave fronts
+\foreach \x in {0.45, 0.90, 1.35, 1.80} {
+  \draw[waveA, thick] (\x, 0.7) -- (\x, 4.15);
+}
+\node[waveA, font=\footnotesize, anchor=west] at (0.20, 4.60)
+  {5D mode $A_\mu(x,w)$};
+
+% Double-slit barrier at x = 2.45
+\draw[barrier] (2.40, 0.4) rectangle (2.60, 1.70);
+\draw[barrier] (2.40, 2.20) rectangle (2.60, 2.80);
+\draw[barrier] (2.40, 3.30) rectangle (2.60, 4.55);
+\node[font=\footnotesize\bfseries, waveA] at (2.50, 3.05) {$S_1$};
+\node[font=\footnotesize\bfseries, waveA] at (2.50, 1.95) {$S_2$};
+
+% Circular/cylindrical wavefronts from S1 (y=3.05) and S2 (y=1.95)
+\begin{scope}
+  \clip (2.60, 0.4) rectangle (5.95, 4.55);
+  \foreach \r in {0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5} {
+    \draw[waveA, opacity=0.55] (2.60, 3.05) arc (-65:65:\r);
+    \draw[waveB, opacity=0.55] (2.60, 1.95) arc (-65:65:\r);
+  }
+\end{scope}
+
+% Superposition label strictly between barrier and screen
+\node[font=\scriptsize, fill=white, fill opacity=0.9, text opacity=1,
+      rounded corners=2pt, inner sep=2.5pt, align=center] at (4.30, 4.35)
+  {$\mathbf{E} = \mathbf{E}_1 + \mathbf{E}_2$ on $\Sigma_t$};
+
+% Detector screen line at x = 6.0
+\draw[very thick, black!80] (6.0, 0.4) -- (6.0, 4.55);
+\node[font=\footnotesize\bfseries, anchor=south] at (6.0, 4.60) {Screen $\mathbf{x}_d$};
+
+% Interference intensity curve I(y) to the right of x = 6.0
+\draw[->, thick, black!70] (6.0, 0.4) -- (8.35, 0.4) node[below, font=\scriptsize] {$G^{(1)}(\mathbf{x}_d)$};
+\draw[waveA, very thick, smooth, domain=0.55:4.45, samples=120]
+  plot ({6.0 + 1.55*(0.5 + 0.5*cos(deg(4.8*(\x - 2.5))))*exp(-0.18*(\x - 2.5)^2)}, \x);
+
+% Discrete localized detection clicks on the screen
+\foreach \y in {2.50, 3.77, 1.23} {
+  \fill[detEdge] (6.0, \y) circle (2.8pt);
+}
+\node[detEdge, font=\scriptsize\bfseries, anchor=west, align=left] at (6.75, 4.22)
+  {Localized clicks\\$\hat{H}_{\mathrm{int}} = -\!\int \hat{\mathbf{j}}_{\mathrm{det}}\!\cdot\!\hat{\mathbf{A}}$};
+
+% ============================================================
+% PANEL B: Localized Coupling vs. Purely Classical No-Go
+% ============================================================
+\node[anchor=north west, font=\bfseries] at (10.05, 5.55)
+  {(b) Quantum Postulate Boundary (Theorem 2)};
+
+% Top box: Geometry gives...
+\node[box, draw=waveA, fill=waveA!12!white, anchor=north west, text width=5.9cm] (geom)
+  at (10.15, 5.05) {
+  \textbf{5D Classical Projection Provides:}\\
+  \footnotesize
+  $\bullet$ Coherent interference $2\mathrm{Re}(\mathbf{E}_1^*\!\cdot\!\mathbf{E}_2)$\\
+  $\bullet$ Local energy density $\mathcal{E}(\mathbf{x},t)$\\
+  $\bullet$ No 3D photon position operator $\hat{\mathbf{x}}_\gamma$
+};
+
+% Arrow down
+\draw[->, very thick, black!70] (geom.south) -- ++(0, -0.5);
+
+% Bottom box: Quantum postulates required for...
+\node[box, draw=nogoEdge, fill=nogoBg, anchor=north, text width=5.9cm] (nogo)
+  at ($(geom.south) + (0, -0.5)$) {
+  \textbf{Fock Quantization Required For:}\\
+  \footnotesize
+  $\bullet$ Discrete quanta $\Delta E = \hbar\omega$\\
+  $\bullet$ Anti-bunching $g^{(2)}(0) = 0 < 1$\\
+  $\bullet$ Which-path \& Bell nonlocality
+};
+
+% Footer note
+\node[detEdge, font=\scriptsize, align=center, anchor=north] at ($(nogo.south) + (0, -0.25)$)
+  {Detector support $\hat{\mathbf{j}}_{\mathrm{det}}(\mathbf{x})$ samples $G^{(1)}(\mathbf{x}_d,t)$};
+
+\end{tikzpicture}
+\end{document}

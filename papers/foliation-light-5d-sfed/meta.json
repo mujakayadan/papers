@@ -1,0 +1,16 @@
+{
+  "slug": "foliation-light-5d-sfed",
+  "kind": "paper",
+  "title": "5D Static Foliation Electrodynamics: Higher-Dimensional Projection, Relational Speed of Light, and Quantum-Optical Bounds",
+  "date": "2026-12",
+  "authors": ["Muja Kayadan"],
+  "tags": [
+    "Theoretical Physics",
+    "Kaluza-Klein",
+    "Foliation",
+    "Quantum Optics",
+    "Extra Dimensions"
+  ],
+  "repoUrl": "https://github.com/mujakayadan/papers",
+  "bibtexKey": "kayadan2026foliation5d"
+}

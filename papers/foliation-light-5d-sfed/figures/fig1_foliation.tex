@@ -1,0 +1,140 @@
+\documentclass[tikz,border=10pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{arrows.meta,positioning,calc,backgrounds,decorations.pathreplacing,patterns}
+
+\definecolor{sliceFill}{HTML}{DCE8F7}
+\definecolor{sliceEdge}{HTML}{2B5C8F}
+\definecolor{nullFill}{HTML}{FCE5CD}
+\definecolor{nullEdge}{HTML}{C06000}
+\definecolor{tubeFill}{HTML}{E2EFDA}
+\definecolor{tubeEdge}{HTML}{38761D}
+\definecolor{accentRed}{HTML}{B8251E}
+\definecolor{mutedGray}{HTML}{595959}
+
+\begin{document}
+\begin{tikzpicture}[
+  >=Stealth,
+  font=\small,
+  axis/.style={->, thick, color=black!80},
+  slice/.style={draw=sliceEdge, thick, fill=sliceFill, fill opacity=0.58},
+  nullsheet/.style={draw=nullEdge, thick, fill=nullFill, fill opacity=0.62},
+  worldtube/.style={draw=tubeEdge, thick, fill=tubeFill, fill opacity=0.55},
+  vec/.style={->, very thick}
+]
+
+% Coordinate system in 2D projection:
+% x^1 (3D space) -> horizontal (+x)
+% x^0 (block time) -> vertical (+y)
+% w (5th bulk coordinate) -> oblique (+0.48, +0.34)
+\def\wx{0.48}
+\def\wy{0.34}
+
+% --- Title (well clear of x^0 axis label) ---
+\node[anchor=west, font=\bfseries] at (1.5, 6.55)
+  {Static 5D Manifold $\mathcal{M}_5$ ($x^0, \mathbf{x}, w$)};
+
+% --- Axes ---
+\draw[axis] (-1.2, 0.0) -- (9.0, 0.0) node[right] {$x^1$ (3D space)};
+\draw[axis] (-0.8, -0.4) -- (-0.8, 5.9) node[above] {$x^0 = c_0 \tau$ (block time)};
+\draw[axis] (-0.8, 0.0) -- ++(2.5*\wx, 2.5*\wy) node[above left, xshift=4pt, yshift=-1pt, font=\footnotesize] {$w$ (5th dim.)};
+
+% --- Static 4D Worldtube L (H3: Lifetime / Event Stream) ---
+\begin{scope}
+  \coordinate (L_b1) at (6.3, 0.5);
+  \coordinate (L_b2) at (7.1, 0.5);
+  \coordinate (L_t1) at (6.5, 4.9);
+  \coordinate (L_t2) at (7.3, 4.9);
+
+  \fill[tubeFill, fill opacity=0.55]
+    (L_b1) -- (L_t1) -- (L_t2) -- (L_b2) -- cycle;
+  \draw[tubeEdge, thick] (L_b1) -- (L_t1) (L_b2) -- (L_t2);
+  \draw[tubeEdge, dashed] (L_b1) arc (180:360:0.4 and 0.14);
+  \draw[tubeEdge, thick] (L_b1) arc (180:0:0.4 and 0.14);
+  \draw[tubeEdge, thick] (6.9, 4.9) ellipse (0.4 and 0.14);
+
+  \node[tubeEdge, font=\footnotesize\bfseries, align=center, anchor=west] at (7.45, 2.98)
+    {Static\\Worldtube $\mathcal{L}$\\(H3)};
+\end{scope}
+
+% --- Lower Foliation Slice Sigma_{t1} at x^0 = 1.3 ---
+\def\yOne{1.3}
+\coordinate (S1_FL) at (-0.2, \yOne);
+\coordinate (S1_FR) at (7.6, \yOne);
+\coordinate (S1_BR) at (7.6 + 3.2*\wx, \yOne + 3.2*\wy);
+\coordinate (S1_BL) at (-0.2 + 3.2*\wx, \yOne + 3.2*\wy);
+
+\draw[slice] (S1_FL) -- (S1_FR) -- (S1_BR) -- (S1_BL) -- cycle;
+\node[sliceEdge, anchor=east, font=\footnotesize\bfseries] at (-0.22, \yOne + 0.12) {$\Sigma_{t_1}$};
+
+% --- Static 5D Null Hypersurface W (tilted in x^1 - x^0 - w) ---
+\coordinate (W_FL) at (1.5, 0.4);
+\coordinate (W_BL) at (1.5 + 3.0*\wx, 0.4 + 3.0*\wy);
+\coordinate (W_TFL) at (4.5, 4.7);
+\coordinate (W_TBL) at (4.5 + 3.0*\wx, 4.7 + 3.0*\wy);
+
+% Draw lower part of W below Sigma_{t2}
+\fill[nullFill, fill opacity=0.52] (W_FL) -- (W_TFL) -- (W_TBL) -- (W_BL) -- cycle;
+\draw[nullEdge, thick] (W_FL) -- (W_TFL) (W_BL) -- (W_TBL);
+\draw[nullEdge, thick] (W_FL) -- (W_BL);
+
+% --- Upper Foliation Slice Sigma_{t2} at x^0 = 3.5 ---
+\def\yTwo{3.5}
+\coordinate (S2_FL) at (-0.2, \yTwo);
+\coordinate (S2_FR) at (7.6, \yTwo);
+\coordinate (S2_BR) at (7.6 + 3.2*\wx, \yTwo + 3.2*\wy);
+\coordinate (S2_BL) at (-0.2 + 3.2*\wx, \yTwo + 3.2*\wy);
+
+\draw[slice] (S2_FL) -- (S2_FR) -- (S2_BR) -- (S2_BL) -- cycle;
+\node[sliceEdge, anchor=east, font=\footnotesize\bfseries] at (-0.22, \yTwo + 0.12) {$\Sigma_{t_2}$};
+
+% --- Upper tip of Null Hypersurface W above Sigma_{t2} ---
+\coordinate (W_M1) at (3.66, \yTwo);
+\coordinate (W_M2) at (3.66 + 3.0*\wx, \yTwo + 3.0*\wy);
+\fill[nullFill, fill opacity=0.65] (W_M1) -- (W_TFL) -- (W_TBL) -- (W_M2) -- cycle;
+\draw[nullEdge, thick] (W_M1) -- (W_TFL) -- (W_TBL) -- (W_M2);
+
+% --- Intersection lines W \cap Sigma_{t1} and W \cap Sigma_{t2} ---
+\coordinate (I1_F) at (2.13, \yOne);
+\coordinate (I1_B) at (2.13 + 3.0*\wx, \yOne + 3.0*\wy);
+\draw[accentRed, ultra thick] (I1_F) -- (I1_B);
+\fill[accentRed] ($(I1_F)!0.4!(I1_B)$) circle (2.2pt);
+
+\coordinate (I2_F) at (3.66, \yTwo);
+\coordinate (I2_B) at (3.66 + 3.0*\wx, \yTwo + 3.0*\wy);
+\draw[accentRed, ultra thick] (I2_F) -- (I2_B);
+\fill[accentRed] ($(I2_F)!0.4!(I2_B)$) circle (2.2pt);
+
+% Cross-sections of worldtube L
+\fill[tubeEdge!80!black, fill opacity=0.7] (6.75, \yOne + 0.25) ellipse (0.36 and 0.12);
+\fill[tubeEdge!80!black, fill opacity=0.7] (6.85, \yTwo + 0.25) ellipse (0.36 and 0.12);
+
+% --- Foliation traversal arrow u^A cleanly to the left of x^0 axis ---
+\draw[vec, sliceEdge] (-1.35, \yOne + 0.15) -- node[left, font=\footnotesize, align=right]
+  {$u^A = (u^0,\mathbf{0},u^w)$\\[-1pt]$\Delta t = t_2 - t_1$} (-1.35, \yTwo + 0.15);
+
+% --- Apparent 3D displacement arrow (clear of w label) ---
+\draw[vec, accentRed, dashed] (2.13, 0.75) -- node[below, font=\footnotesize]
+  {$\Delta x = v_{\mathrm{app}}\Delta t$} (3.66, 0.75);
+\draw[mutedGray, densely dotted] (2.13, 0.70) -- (2.13, \yOne);
+\draw[mutedGray, densely dotted] (3.66, 0.70) -- (3.66, \yTwo);
+
+% --- Labels for Null Hypersurface & Intersections (clear of orange edge) ---
+\node[nullEdge, font=\footnotesize\bfseries, align=center, anchor=east] at (4.45, 5.45)
+  {Static Null Hypersurface $\mathcal{W}$\\$k_0^2 - \|\mathbf{k}_3\|^2 - k_w^2 = 0$};
+
+\node[accentRed, font=\footnotesize, anchor=west] at (3.72, \yOne + 0.35)
+  {$\mathcal{W} \cap \Sigma_{t_1}$};
+\node[accentRed, font=\footnotesize, anchor=west] at (5.15, \yTwo + 0.35)
+  {$\mathcal{W} \cap \Sigma_{t_2}$};
+
+% --- Formula Summary Box cleanly below the x^1 axis ---
+\node[draw=black!40, rounded corners=3pt, fill=sliceFill!25!white,
+      align=left, font=\footnotesize, inner sep=6pt, anchor=north]
+  at (3.8, -0.55) {
+  \textbf{Theorem 1 (Foliation-Induced Speed):}\quad
+  $v_{\mathrm{app}} = u^0 \sec\psi - u^w \tan\psi$, \quad $\tan\psi = \dfrac{k_w}{\|\mathbf{k}_3\|}$
+  \qquad\textbar\qquad Zero-mode ($k_w = 0$): $v_{\mathrm{app}} = u^0 = \dfrac{dx^0}{dt} = c$
+};
+
+\end{tikzpicture}
+\end{document}

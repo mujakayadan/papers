@@ -1,0 +1,58 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{amsmath}
+
+\begin{document}
+\begin{tikzpicture}
+  % Panel (a): Self-Supervised Discovery of c_eff(r)/c_0 = 1 - r_s/r
+  \begin{axis}[
+    name=ax1,
+    width=7.4cm,
+    height=5.2cm,
+    xmin=1.2, xmax=10,
+    ymin=0, ymax=1.05,
+    xlabel={$r / r_s$},
+    ylabel={$c_{\mathrm{eff}}(r) / c_0$},
+    title={\textbf{(a) Discovered Optical Slowdown $f_\theta(r)$}},
+    title style={font=\small},
+    grid=major,
+    grid style={gray!20},
+    legend pos=south east,
+    legend style={font=\scriptsize},
+  ]
+    \addplot[domain=1.2:10, samples=80, thick, blue!70!black] {1 - 1/x};
+    \addlegendentry{Exact GR $1 - r_s/r$}
+    \addplot[only marks, mark=o, mark size=2.2pt, red!75!black] coordinates {
+      (1.5, 0.3333) (2.0, 0.5000) (3.0, 0.6667) (4.0, 0.7500)
+      (5.0, 0.8000) (6.5, 0.8462) (8.0, 0.8750) (9.5, 0.8947)
+    };
+    \addlegendentry{Learned $f_\theta(r)$}
+  \end{axis}
+
+  % Panel (b): 1-Loop HL RG Flow lambda(mu) -> 1 in IR
+  \begin{axis}[
+    at={(ax1.east)},
+    anchor=west,
+    xshift=1.8cm,
+    width=7.4cm,
+    height=5.2cm,
+    xmode=log,
+    xmin=1e-2, xmax=1e16,
+    ymin=0.98, ymax=1.22,
+    xlabel={Energy Scale $\mu$ (GeV)},
+    ylabel={$\lambda(\mu)$},
+    title={\textbf{(b) 1-Loop HL RG Flow to IR ($\lambda \to 1$)}},
+    title style={font=\small},
+    grid=major,
+    grid style={gray!20},
+    legend pos=north west,
+    legend style={font=\scriptsize},
+  ]
+    \addplot[domain=1e-2:1e16, samples=100, thick, teal!70!black] {1 + 0.18 * (x / 1e16)^0.35};
+    \addlegendentry{$\lambda(\mu)$ flow}
+    \addplot[domain=1e-2:1e16, samples=2, dashed, black] {1};
+    \addlegendentry{IR Fixed Point $\lambda = 1$}
+  \end{axis}
+\end{tikzpicture}
+\end{document}

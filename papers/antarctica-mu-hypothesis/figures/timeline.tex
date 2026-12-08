@@ -1,0 +1,95 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{amsmath}
+\usetikzlibrary{arrows.meta,positioning}
+
+\begin{document}
+\begin{tikzpicture}[
+    node distance=1.1cm and 1.1cm,
+    every node/.style={font=\scriptsize},
+    epoch/.style={
+        draw=black!70,
+        rounded corners=3pt,
+        fill=blue!5,
+        text width=4.0cm,
+        align=center,
+        inner sep=5pt,
+        minimum height=1.55cm
+    },
+    bridgebox/.style={
+        draw=black!70,
+        rounded corners=3pt,
+        fill=orange!8,
+        text width=4.0cm,
+        align=center,
+        inner sep=5pt,
+        minimum height=1.55cm
+    },
+    histbox/.style={
+        draw=black!70,
+        rounded corners=3pt,
+        fill=red!6,
+        text width=4.0cm,
+        align=center,
+        inner sep=5pt,
+        minimum height=1.55cm
+    },
+    seqarrow/.style={-{Stealth[length=2.2mm]}, thick, draw=black!75},
+    gaparrow/.style={-{Stealth[length=2.2mm]}, thick, dashed, draw=red!70!black},
+    gaplabel/.style={fill=white, inner sep=2pt, font=\scriptsize\itshape, align=center}
+]
+
+\node[epoch] (n90) {
+    \textbf{90 Ma: Cretaceous Rainforest}\\
+    Temperate polar forests \& wildfires; ice-free South Pole (Klages 2020; Salzmann 2026).
+};
+
+\node[epoch, right=of n90] (n34) {
+    \textbf{34 Ma: EOT Glaciation}\\
+    Southern Ocean cooling; continental ice sheet onset (Houben 2019; Thompson 2022).
+};
+
+\node[epoch, right=of n34] (n424) {
+    \textbf{424--116 ka: WAIS Collapse}\\
+    MIS~11 \& MIS~5e sea-level highstands; open seaways (Lau 2023; Barnett 2023).
+};
+
+\node[bridgebox, below=2.1cm of n90] (n42) {
+    \textbf{42 ka: Laschamps / Adams}\\
+    Geomagnetic dipole minimum; UV \& climate stress (Gao 2022; Cooper 2020).
+};
+
+\node[bridgebox, right=of n42] (n14) {
+    \textbf{14.6 ka: Meltwater Pulse 1A}\\
+    Rapid $\sim 16$--$20\,\text{m}$ sea-level jump; coastal flooding (Lin 2021; Yeung 2019).
+};
+
+\node[histbox, right=of n14] (n1177) {
+    \textbf{1177 BCE: Sea Peoples}\\
+    Late Bronze Age Collapse in the Eastern Mediterranean (Kaniewski 2013; Middleton 2022).
+};
+
+\draw[seqarrow] (n90.east) -- (n34.west);
+\draw[gaparrow] (n34.east) -- (n424.west);
+
+\node[gaplabel, above=0.15cm of n34.north east, xshift=0.55cm] {
+    34 Myr gap (refugia? Fraser 2014)
+};
+
+\draw[gaparrow] (n424.south) -- ++(0,-0.85) coordinate (turn1)
+    -- (turn1 -| n42.north) coordinate (turn2)
+    -- (n42.north);
+
+\path (turn1) -- (turn2) node[midway, gaplabel] {
+    Candidate bridges: geomagnetic--albedo coupling,\\
+    geothermal/polynya refugia \& polar circadian/ghost-lineage hypotheses
+};
+
+\draw[seqarrow] (n42.east) -- (n14.west);
+\draw[gaparrow] (n14.east) -- (n1177.west);
+
+\node[gaplabel, below=0.15cm of n14.south east, xshift=0.55cm] {
+    $\sim 10\,\text{kyr}$ gap (cultural memory?)
+};
+
+\end{tikzpicture}
+\end{document}
