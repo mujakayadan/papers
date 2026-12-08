@@ -53,23 +53,46 @@ if (Test-Path $metaPath) {
     $metaObj = Get-Content -Path $metaPath -Raw -Encoding UTF8 | ConvertFrom-Json
 }
 
+function Clean-LatexText {
+    param([string]$Text)
+    if ([string]::IsNullOrWhiteSpace($Text)) { return "" }
+    $s = $Text
+    # Unwrap common inline LaTeX formatting macros (iterate for nested braces)
+    $macroPattern = '\\(?:textbf|emph|textit|texttt|text|textrm|textsc|mbox)\{([^{}]*)\}'
+    for ($i = 0; $i -lt 5; $i++) {
+        $next = [regex]::Replace($s, $macroPattern, '$1')
+        if ($next -eq $s) { break }
+        $s = $next
+    }
+    $s = $s -replace '\\\\', ' '
+    $s = $s -replace '---', ([char]0x2014)
+    $s = $s -replace '--', ([char]0x2013)
+    $s = $s -replace '~', ' '
+    $s = $s -replace '\\&', '&'
+    $s = $s -replace '``|''''', '"'
+    $s = ($s -replace '\s+', ' ').Trim()
+    return $s
+}
+
 if ([string]::IsNullOrWhiteSpace($Title)) {
     if ($metaObj -and $metaObj.title) {
         $Title = [string]$metaObj.title
     } elseif ($texContent -match '\\title\{([^{}]+(?:\{[^{}]*\}[^{}]*)*)\}') {
-        $Title = ($Matches[1] -replace '\s+', ' ').Trim()
+        $Title = $Matches[1]
     } else {
         throw "Could not determine -Title from parameter, meta.json, or main.tex"
     }
 }
+$Title = Clean-LatexText $Title
 
 if ([string]::IsNullOrWhiteSpace($Description)) {
     if ($texContent -match '(?s)\\begin\{abstract\}(.*?)\\end\{abstract\}') {
-        $Description = ($Matches[1] -replace '\s+', ' ').Trim()
+        $Description = $Matches[1]
     } else {
         $Description = $Title
     }
 }
+$Description = Clean-LatexText $Description
 
 if ((-not $Keywords -or $Keywords.Count -eq 0) -and $metaObj -and $metaObj.tags) {
     $Keywords = @($metaObj.tags | ForEach-Object { [string]$_ })
@@ -179,7 +202,7 @@ Write-Host "   Reserved DOI  : $reservedDoi"
 if (Test-Path $metaPath) {
     $metaJson = Get-Content -Path $metaPath -Raw -Encoding UTF8 | ConvertFrom-Json
     $metaJson | Add-Member -NotePropertyName "doi" -NotePropertyValue $reservedDoi -Force
-    $metaJson | ConvertTo-Json -Depth 6 | Set-Content -Path $metaPath -Encoding UTF8
+    [System.IO.File]::WriteAllText($metaPath, (($metaJson | ConvertTo-Json -Depth 6) + "`n"), (New-Object System.Text.UTF8Encoding $false))
     Write-Host "2a. Stamped doi into $metaPath"
 }
 

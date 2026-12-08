@@ -1,16 +1,19 @@
 {
-  "slug": "foliation-unification-11d",
-  "kind": "paper",
-  "title": "11D Foliation-Preserving Unification, Curved-Brane Piercing Kinematics, and Self-Supervised Theory Discovery",
-  "date": "2026-12",
-  "authors": ["Muja Kayadan"],
-  "tags": [
-    "Theoretical Physics",
-    "Horava-Lifshitz",
-    "Orbifold",
-    "Shapiro Delay",
-    "Scientific ML"
-  ],
-  "repoUrl": "https://github.com/mujakayadan/papers",
-  "bibtexKey": "kayadan2026foliation11d"
+    "slug":  "foliation-unification-11d",
+    "kind":  "paper",
+    "title":  "11D Foliation-Preserving Unification, Curved-Brane Piercing Kinematics, and Self-Supervised Theory Discovery",
+    "date":  "2026-12",
+    "authors":  [
+                    "Muja Kayadan"
+                ],
+    "tags":  [
+                 "Theoretical Physics",
+                 "Horava-Lifshitz",
+                 "Orbifold",
+                 "Shapiro Delay",
+                 "Scientific ML"
+             ],
+    "repoUrl":  "https://github.com/mujakayadan/papers",
+    "bibtexKey":  "kayadan2026foliation11d",
+    "doi":  "10.5281/zenodo.24988095"
 }

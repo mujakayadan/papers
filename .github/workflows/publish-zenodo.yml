@@ -1,0 +1,94 @@
+name: Publish Paper to Zenodo
+
+on:
+  workflow_dispatch:
+    inputs:
+      paper_slug:
+        description: "Paper folder name under papers/"
+        required: true
+        type: choice
+        options:
+          - antarctica-mu-hypothesis
+          - foliation-light-5d-sfed
+          - foliation-unification-11d
+      sandbox:
+        description: "Use sandbox.zenodo.org"
+        required: false
+        type: boolean
+        default: false
+      new_version:
+        description: "Mint a new Zenodo version if already published"
+        required: false
+        type: boolean
+        default: false
+      update_metadata_only:
+        description: "Update Zenodo metadata only without uploading a new PDF"
+        required: false
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      paper_slug:
+        required: true
+        type: string
+      sandbox:
+        required: false
+        type: boolean
+        default: false
+      new_version:
+        required: false
+        type: boolean
+        default: false
+      update_metadata_only:
+        required: false
+        type: boolean
+        default: false
+    secrets:
+      ZENODO_TOKEN:
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout papers repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install TeX Live & Biber
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-latex-base \
+            texlive-latex-extra \
+            texlive-bibtex-extra \
+            biber
+
+      - name: Publish to Zenodo
+        env:
+          ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
+        run: |
+          ARGS=(--paper-dir "papers/${{ inputs.paper_slug }}")
+          if [ "${{ inputs.sandbox }}" = "true" ]; then ARGS+=(--sandbox); fi
+          if [ "${{ inputs.new_version }}" = "true" ]; then ARGS+=(--new-version); fi
+          if [ "${{ inputs.update_metadata_only }}" = "true" ]; then ARGS+=(--update-metadata-only); fi
+          node scripts/publish-zenodo.mjs "${ARGS[@]}"
+
+      - name: Commit and push updated DOI metadata and PDF
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "papers/${{ inputs.paper_slug }}"
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(${{ inputs.paper_slug }}): stamp Zenodo DOI and recompile PDF"
+            git push
+          else
+            echo "No changes to commit."
+          fi
