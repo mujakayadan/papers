@@ -57,9 +57,11 @@ function Clean-LatexText {
     param([string]$Text)
     if ([string]::IsNullOrWhiteSpace($Text)) { return "" }
     $s = $Text
+    $s = $s -replace '\\(?:cite|citep|citet|ref|eqref)\{[^{}]*\}', ''
+    $s = $s -replace '\\(?:noindent|centering|medskip|bigskip|smallskip)\b', ''
     # Unwrap common inline LaTeX formatting macros (iterate for nested braces)
     $macroPattern = '\\(?:textbf|emph|textit|texttt|text|textrm|textsc|mbox)\{([^{}]*)\}'
-    for ($i = 0; $i -lt 5; $i++) {
+    for ($i = 0; $i -lt 8; $i++) {
         $next = [regex]::Replace($s, $macroPattern, '$1')
         if ($next -eq $s) { break }
         $s = $next
@@ -68,7 +70,11 @@ function Clean-LatexText {
     $s = $s -replace '---', ([char]0x2014)
     $s = $s -replace '--', ([char]0x2013)
     $s = $s -replace '~', ' '
+    $s = $s -replace '\\[,;: ]', ' '
+    $s = $s -replace '\\%', '%'
     $s = $s -replace '\\&', '&'
+    $s = $s -replace '\\\$', '$'
+    $s = $s -replace '\\_', '_'
     $s = $s -replace '``|''''', '"'
     $s = ($s -replace '\s+', ' ').Trim()
     return $s

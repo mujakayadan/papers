@@ -64,8 +64,12 @@ function extractLatexArg(tex, cmdName) {
 export function cleanLatexText(text) {
   if (!text) return "";
   let s = text;
+  // Remove citation/reference and layout-only macros
+  s = s.replace(/\\(?:cite|citep|citet|ref|eqref)\{[^{}]*\}/g, "");
+  s = s.replace(/\\(?:noindent|centering|medskip|bigskip|smallskip)\b/g, "");
+  // Unwrap formatting macros iteratively from innermost braces outward
   const macroRe = /\\(?:textbf|emph|textit|texttt|text|textrm|textsc|mbox)\{([^{}]*)\}/g;
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 8; i++) {
     const next = s.replace(macroRe, "$1");
     if (next === s) break;
     s = next;
@@ -75,7 +79,11 @@ export function cleanLatexText(text) {
     .replace(/---/g, "\u2014")
     .replace(/--/g, "\u2013")
     .replace(/~/g, " ")
+    .replace(/\\[,;: ]/g, " ")
+    .replace(/\\%/g, "%")
     .replace(/\\&/g, "&")
+    .replace(/\\\$/g, "$")
+    .replace(/\\_/g, "_")
     .replace(/``|''/g, '"')
     .replace(/\s+/g, " ")
     .trim();
@@ -232,6 +240,7 @@ async function main() {
   console.log(`PaperDir : ${resolvedDir}`);
   console.log(`Target   : ${baseUrl}`);
   console.log(`Title    : ${title}`);
+  console.log(`Desc     : ${description}`);
   console.log(`Author   : ${opts.author}`);
   if (keywords.length > 0) console.log(`Keywords : ${keywords.join(", ")}`);
   if (existingDoi) console.log(`Existing : ${existingDoi} (deposition ${existingDepId})`);
