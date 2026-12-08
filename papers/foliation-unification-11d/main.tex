@@ -265,6 +265,9 @@ To remove the radial $1/r$ ansatz completely and scale to arbitrary degrees of f
 
 We benchmark all four models across 5 random seeds ($\text{mean}\pm\text{std}$) at $\sigma = 10^{-2}$ using 4th-order Runge--Kutta (RK4) evaluation on five distinct OOD systems—Cartesian Schwarzschild ($d=2$), non-spherical Kerr ($a=0.7M$, $d=2$), 5D warped thick-brane ($d=2$), chaotic double pendulum ($d=2$), and coupled 3-DOF orbital thick-brane \texttt{Orbital5D\_3DOF} ($d=3$ in $(x,y,w)$)—plus a 500-step Symplectic Velocity-Verlet long-horizon test on \texttt{DoublePendulum}, a Kerr noise sweep, and 5-arm ablations (Tables~\ref{tab:sota_benchmark}--\ref{tab:ablations}, Fig.~\ref{fig:sota_ablations}). \texttt{GeneralSelfSupervisedWorldModel} ranks \#1 on energy drift $|\Delta E/E|$ across \emph{all five} systems, ranks \#1 on \emph{both} OOD MSE and $|\Delta E/E|$ on \texttt{ThickBrane5D} ($1.02\times 10^{-2}$, $4.08\times 10^{-2}$) and 3-DOF \texttt{Orbital5D\_3DOF} ($7.54\times 10^{-3}$, $1.20\times 10^{-1}$), and achieves $5.41\times 10^{-1}\pm 1.42\times 10^{-1}$ drift ($85.6\pm 39.1$ MSE, $3.6\times$ lower MSE than \texttt{SymplecticHNN} at $304.9\pm 67.6$) on the 500-step Verlet chaotic rollout.
 
+\paragraph{GPU 600-Epoch Scaling (\texttt{NVIDIA GeForce RTX 5070}).}
+Scaling training to 600 epochs with $K=15$ dense rollouts ($\sigma=10^{-2}$, 5 seeds, \texttt{631.21\,s} total GPU wall-clock) further improves \texttt{GeneralSelfSupervisedWorldModel} energy conservation on \texttt{Schwarzschild} to $|\Delta E/E| = (2.19\pm 0.53)\times 10^{-2}$ (ranking \#1 over \texttt{SymplecticHNN} at $2.36\times 10^{-2}$, \texttt{BaselineMLP} at $2.61\times 10^{-2}$, and \texttt{PINN} at $2.91\times 10^{-2}$) and on \texttt{Kerr} to $|\Delta E/E| = (1.44\pm 0.21)\times 10^{-2}$ (lowest variance among all four models).
+
 \begin{figure*}[t]
   \centering
   \includegraphics[width=0.92\textwidth]{figures/fig6_sota_ablations.pdf}
