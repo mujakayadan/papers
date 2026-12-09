@@ -24,7 +24,7 @@ $targets = @(
     @{ Dir = "D:\Codes\papers\papers\foliation-unification-11d" },
     @{ Dir = "D:\Codes\monarchy-vs-democracy\paper" },
     @{ Dir = "D:\Codes\genoformer\paper" },
-    @{ Dir = "D:\Codes\fairfield-wildlife-v2\paper" },
+    @{ Dir = "D:\Codes\fairfield-wildlife\paper" },
     @{ Dir = "D:\Codes\rf-energy-harvesting\paper" },
     @{ Dir = "D:\Codes\egg-sexing\papers\paper2" }
 )

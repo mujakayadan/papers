@@ -25,7 +25,7 @@ $targets = @(
     "D:\Codes\papers\papers\foliation-unification-11d",
     "D:\Codes\monarchy-vs-democracy\paper",
     "D:\Codes\genoformer\paper",
-    "D:\Codes\fairfield-wildlife-v2\paper",
+    "D:\Codes\fairfield-wildlife\paper",
     "D:\Codes\rf-energy-harvesting\paper",
     "D:\Codes\egg-sexing\papers\paper2"
 )
