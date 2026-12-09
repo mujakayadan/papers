@@ -5,7 +5,8 @@
 .DESCRIPTION
     Iterates over the 3 standalone papers in D:\Codes\papers\papers\* and the
     5 unpublished code-backed papers (skipping egg-sexing\papers\paper1, which
-    already has Scientific Reports DOI 10.1038/s41598-023-27772-4).
+    already has Scientific Reports DOI 10.1038/s41598-023-27772-4), invoking
+    publish-zenodo.mjs with a 2000ms inter-paper delay.
 #>
 [CmdletBinding()]
 param(
@@ -16,28 +17,38 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$publishScript = Join-Path $PSScriptRoot "publish-zenodo.ps1"
+$mjsScript = Join-Path $PSScriptRoot "publish-zenodo.mjs"
 
 $targets = @(
-    @{ Dir = "D:\Codes\papers\papers\antarctica-mu-hypothesis" },
-    @{ Dir = "D:\Codes\papers\papers\foliation-light-5d-sfed" },
-    @{ Dir = "D:\Codes\papers\papers\foliation-unification-11d" },
-    @{ Dir = "D:\Codes\monarchy-vs-democracy\paper" },
-    @{ Dir = "D:\Codes\genoformer\paper" },
-    @{ Dir = "D:\Codes\fairfield-wildlife\paper" },
-    @{ Dir = "D:\Codes\rf-energy-harvesting\paper" },
-    @{ Dir = "D:\Codes\egg-sexing\papers\paper2" }
+    "D:\Codes\papers\papers\antarctica-mu-hypothesis",
+    "D:\Codes\papers\papers\foliation-light-5d-sfed",
+    "D:\Codes\papers\papers\foliation-unification-11d",
+    "D:\Codes\monarchy-vs-democracy\paper",
+    "D:\Codes\genoformer\paper",
+    "D:\Codes\fairfield-wildlife\paper",
+    "D:\Codes\rf-energy-harvesting\paper",
+    "D:\Codes\egg-sexing\papers\paper2"
 )
 
-foreach ($t in $targets) {
-    if (-not (Test-Path $t.Dir)) {
-        Write-Warning "Skipping missing directory: $($t.Dir)"
+for ($i = 0; $i -lt $targets.Count; $i++) {
+    $dir = $targets[$i]
+    if (-not (Test-Path $dir)) {
+        Write-Warning "Skipping missing directory: $dir"
         continue
     }
-    Write-Host "=== Publishing $($t.Dir) ==="
-    $params = @{ PaperDir = $t.Dir }
-    if ($Sandbox) { $params.Sandbox = $true }
-    if ($DryRun) { $params.DryRun = $true }
-    if ($SkipPublish) { $params.SkipPublish = $true }
-    & $publishScript @params
+
+    $argsList = @($mjsScript, "--paper-dir", $dir)
+    if ($Sandbox) { $argsList += "--sandbox" }
+    if ($DryRun) { $argsList += "--dry-run" }
+    if ($SkipPublish) { $argsList += "--skip-publish" }
+
+    Write-Host "=== Publishing $dir ==="
+    & node @argsList
+    if ($LASTEXITCODE -ne 0) {
+        throw "publish-zenodo.mjs failed for $dir"
+    }
+
+    if ($i -lt ($targets.Count - 1) -and -not $DryRun) {
+        Start-Sleep -Milliseconds 2000
+    }
 }
