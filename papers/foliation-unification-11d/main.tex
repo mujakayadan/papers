@@ -186,7 +186,7 @@ Mean-centering $\ln\dot{\phi} + p\ln r$ and differencing $f_\theta(r_i)\dot{t}_i
 \section{Numerical Verification and Discovery Results}
 \label{sec:results}
 
-All five theorems and the self-supervised discovery engine were verified in Python (\texttt{verify\_paper2.py} and \texttt{world\_model\_discovery.py}), summarized in Table~\ref{tab:paper2_results} and plotted in Figs.~\ref{fig:discovery_shapiro}--\ref{fig:sphere_piercing}. With zero hardcoded equations, the self-supervised learner recovered $p_{\mathrm{ang}} = 2.000000$ (relative std $1.23\times 10^{-16}$) and $f_\theta(r) = 1 - 1.000000/r$ (Killing-energy relative std $1.14\times 10^{-16}$).
+All five theorems and the self-supervised discovery engine were verified in Python (\texttt{verify\_11d\_unification.py} and \texttt{world\_model\_discovery.py}), summarized in Table~\ref{tab:unification_11d_results} and plotted in Figs.~\ref{fig:discovery_shapiro}--\ref{fig:sphere_piercing}. With zero hardcoded equations, the self-supervised learner recovered $p_{\mathrm{ang}} = 2.000000$ (relative std $1.23\times 10^{-16}$) and $f_\theta(r) = 1 - 1.000000/r$ (Killing-energy relative std $1.14\times 10^{-16}$).
 
 \begin{figure*}[t]
   \centering
@@ -198,7 +198,7 @@ All five theorems and the self-supervised discovery engine were verified in Pyth
 \begin{table}[t]
   \centering
   \caption{Summary of analytical and self-supervised discovery verifications.}
-  \label{tab:paper2_results}
+  \label{tab:unification_11d_results}
   \scriptsize
   \renewcommand{\arraystretch}{1.25}
   \begin{tabular}{@{}lll@{}}
@@ -345,7 +345,7 @@ Scaling training to 600 epochs with $K=15$ dense rollouts ($\sigma=10^{-2}$, 5 s
 This work closes the quantum-consistency, curved-geometry, and epistemic loops of the foliation-unification program. On $K_7/\mathbb{Z}_2$, chiral Standard Model matter cancels all local and global anomalies via Ho\v{r}ava--Witten inflow, while 1-loop $\mathrm{Diff}_{\mathcal{F}}$ RG flow dynamically restores Lorentz invariance ($c_{\mathrm{eff}} \to u^0$) in the IR. Geometrically, curved-brane piercing produces double intersections with bounded tunneling delay, and differential foliation lapse reproduces exact 1PN/2PN Shapiro delays while preserving ``0D'' null proper time ($ds^2=0$). Finally, self-supervised neural discovery extracts curved-brane conservation laws and optical metrics directly from trajectories, while clarifying the irreducible role of physical scale and causality priors.
 
 \section*{Acknowledgments}
-This work was supported by symbolic and numerical verification scripts (\texttt{verify\_paper2.py}, \texttt{world\_model\_discovery.py}) and peer-reviewed literature audits.
+This work was supported by symbolic and numerical verification scripts (\texttt{verify\_11d\_unification.py}, \texttt{world\_model\_discovery.py}) and peer-reviewed literature audits.
 
 \printbibliography
 
