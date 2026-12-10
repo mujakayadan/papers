@@ -18,8 +18,15 @@
 
 \addbibresource{refs.bib}
 
+\makeatletter
+\def\@opargbegintheorem#1#2#3{\trivlist\item[]{\bfseries #1\ #2\ (#3)}\ \itshape}
+\makeatother
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{conjecture}{Conjecture}
+\newtheorem{assumption}{Assumption}
+\newtheorem{observation}{Observational Bound}
+\newtheorem{remark}{Remark}
 \newenvironment{proof}[1][Proof]{\par\noindent\textit{#1.}\ }{\hfill$\square$\par\medskip}
 
 \title{\textbf{11D Foliation-Preserving Unification, Curved-Brane Piercing Kinematics, and Self-Supervised Theory Discovery}}
@@ -33,7 +40,7 @@
 \begin{@twocolumnfalse}
 \maketitle
 \begin{abstract}
-We extend \emph{5D Static Foliation Electrodynamics} (5D-SFED) and its 11-dimensional $\mathcal{M}_4 \times K_7/\mathbb{Z}_2$ unification lift to resolve three foundational questions: quantum anomaly and renormalization-group (RG) consistency, curved-brane piercing and gravitational time-delay kinematics, and autonomous theory discovery. First, we derive the Ho\v{r}ava--Witten anomaly-inflow and tadpole-cancellation conditions on $K_7/\mathbb{Z}_2$ and verify exact cancellation of all four 4D Standard Model gauge/gravitational anomaly sums plus the Witten $\mathrm{SU}(2)_L$ global anomaly ($N_{\mathrm{doublets}} = 4$). Second, we formulate the 1-loop anisotropic RG flow of non-projectable $\mathrm{Diff}_{\mathcal{F}}$ Ho\v{r}ava--Lifshitz gravity ($z=3$ on the 3+1D brane, $z=10$ in 11D), proving an infrared fixed surface $(\lambda, \beta, \alpha) \to (1, 1, 0)$ that recovers $c_{\mathrm{eff}} \to u^0$ while keeping the khronon sound speed positive ($c_s^2 = 0.5 > 0$). Third, we formalize curved-sphere piercing by a static higher-dimensional null ray, proving topological double intersection with delay $\Delta t_{\mathrm{pierce}}(R) = 2R\cos\alpha/u^0 + \Delta t_{\mathrm{tunnel}}(L_w)$. Fourth, we contrast ``0D'' vanishing photon proper time ($ds^2 = 0 \implies d\tau = 0$) against 1D timelike observer worldtubes and prove that differential foliation lapse $N(r) = \sqrt{1 - r_s/r}$ reproduces Schwarzschild coordinate slowdown $c_{\mathrm{eff}}(r) = c_0(1 - r_s/r)$ and 1PN/2PN Shapiro delays consistent with solar grazing and meter-scale interferometric bounds. Fifth, we prove that a self-supervised neural physics engine with zero hardcoded PDEs autonomously recovers $L_z = r^2\dot{\phi}$ ($p = 2.000000$), $f_\theta(r) = 1 - r_s/r$, and Gullstrand--Painlev\'e flat-slice coordinates ($g_{rr}^{\mathrm{GP}} = -1$), while establishing scale-rescaling and diffeomorphism identifiability limits.
+We extend \emph{5D Static Foliation Electrodynamics} (5D-SFED) and its 11-dimensional $\mathcal{M}_4 \times K_7/\mathbb{Z}_2$ unification lift to audit three foundational questions across a five-tier verification ledger (\texttt{formal}, \texttt{derived}, \texttt{assumption}, \texttt{observational}, \texttt{conjecture}): quantum anomaly and renormalization-group (RG) consistency, curved-brane piercing and gravitational time-delay kinematics, and autonomous theory discovery. First, we formulate the Ho\v{r}ava--Witten anomaly-inflow assumption on $K_7/\mathbb{Z}_2$ and prove exact cancellation of all four 4D Standard Model gauge/gravitational anomaly sums plus the Witten $\mathrm{SU}(2)_L$ global anomaly ($N_{\mathrm{doublets}} = 4$), machine-checked in Lean~4. Second, we prove in Lean~4 the khronon stability region ($c_s^2 > 0 \iff \lambda > 1$ or $\lambda < 1/3$ for $0 < \alpha < 2$) and $\lambda \to 1^+$ ratio limit ($c_s^2 \to 1/\kappa$), and evaluate the published 1-loop projectable Ho\v{r}ava--Lifshitz $\beta$-functions alongside three Lorentz-recovery rescue arms: all four finite UV fixed points in 3+1D projectable gravity sit at $\lambda < 1/3$ and $\beta_\lambda$ has a $1/(\lambda-1)$ pole, refuting naive smooth $\lambda \to 1$ IR attraction in the projectable sector; standalone matter RG requires $\ge 10^{34}$ e-folds; strong coupling $M_* \le \sqrt{\alpha}\,M_{\mathrm{Pl}}$ precludes perturbative $\lambda\to 1, \alpha\to 0$ recovery; and SUSY protects matter ($m_{\mathrm{SUSY}}/M_* \le 10^{-11}$) while obstructing khronon gravity, leaving IR Lorentz recovery $(\lambda, \beta, \alpha) \to (1, 1, 0)$ and $c_{\mathrm{eff}} \to u^0$ as an open conditional conjecture. Third, we formalize curved-sphere piercing by a static higher-dimensional null ray, proving in Lean~4 topological double intersection with chord $2R\cos\alpha$ and deriving the bounded delay $\Delta t_{\mathrm{pierce}}(R) = 2R\cos\alpha/u^0 + \Delta t_{\mathrm{tunnel}}(L_w)$. Fourth, we prove in Lean~4 the Minkowski lightcone null and timelike equivalences ($ds^2 = 0 \implies d\tau = 0$), and show that differential foliation lapse $N(r) = \sqrt{1 - r_s/r}$ reproduces Schwarzschild coordinate slowdown $c_{\mathrm{eff}}(r) = c_0(1 - r_s/r)$ and 1PN/2PN Shapiro delays consistent with solar grazing and meter-scale interferometric bounds. Fifth, we prove in Lean~4 the Gullstrand--Painlev\'e flat-slice identity ($g_{rr}^{\mathrm{GP}} = -1$) and Cholesky symmetric positive-definite metric structure ($L L^\top \succ 0$), and benchmark a self-supervised neural physics engine across five coordinate charts: in the areal chart it recovers $L_z = r^2\dot{\phi}$ ($p = 2.000000$) and $f_\theta(r) = 1 - r_s/r$, while multi-chart ablation establishes global-scale degeneracy, diffeomorphism dependence of $(p_{\mathrm{ang}}, w_1, w_2)$, and a measured $0.140$ shift-induced lapse bias in Gullstrand--Painlev\'e coordinates.
 \end{abstract}
 \vspace{1.2em}
 \end{@twocolumnfalse}
@@ -46,18 +53,18 @@ In our companion formulation of 5D Static Foliation Electrodynamics (5D-SFED) an
 
 Three deeper dynamical, geometric, and epistemic questions remain open:
 \begin{enumerate}
-  \item \emph{Quantum and RG Consistency:} Does chiral matter localization on $K_7/\mathbb{Z}_2$ satisfy local anomaly inflow~\cite{witten1996five,faux1999intersecting} and exact 4D anomaly cancellation, and does 1-loop $\mathrm{Diff}_{\mathcal{F}}$ Ho\v{r}ava--Lifshitz RG flow~\cite{blas2010consistent,barvinsky2016renormalization} dynamically recover $c_{\mathrm{eff}}(\mu_{\mathrm{IR}}) \to u^0$ without ghost or gradient instabilities?
+  \item \emph{Quantum and RG Consistency:} Does chiral matter localization on $K_7/\mathbb{Z}_2$ satisfy local anomaly inflow~\cite{witten1996five,faux1999intersecting} and exact 4D anomaly cancellation, and can 1-loop $\mathrm{Diff}_{\mathcal{F}}$ Ho\v{r}ava--Lifshitz RG flow~\cite{blas2010consistent,barvinsky2016renormalization,barvinsky2022beta} or matter/SUSY rescue mechanisms recover $c_{\mathrm{eff}}(\mu_{\mathrm{IR}}) \to u^0$ without ghost, gradient, or strong-coupling instabilities?
   \item \emph{Curved-Brane Piercing and Gravitational Drift:} How does a static higher-dimensional null ray behave when piercing a \emph{curved} 2-sphere/3-brane of finite thickness $L_w$, why does a photon accumulate zero intrinsic proper time (``0D'', $ds^2 = 0$) while massive observers trace 1D timelike worldtubes, and how does spatially varying foliation lapse $N(\mathbf{x})$ reproduce Schwarzschild Shapiro time delays~\cite{barco2025picosecond,ballmer2010feasibility}?
-  \item \emph{Self-Supervised Theory Discovery vs.\ PINNs:} Can a self-supervised neural physics engine~\cite{cranmer2020lagrangian,liu2021machine,liu2022machine,zhan2024learning} discover curved-brane conservation laws and effective optical metrics purely from trajectory data without hardcoded PDEs, and what are its fundamental identifiability limits?
+  \item \emph{Self-Supervised Theory Discovery vs.\ PINNs:} Can a self-supervised neural physics engine~\cite{cranmer2020lagrangian,liu2021machine,liu2022machine,zhan2024learning} discover curved-brane conservation laws and effective optical metrics purely from trajectory data without hardcoded PDEs, and what are its fundamental scale, diffeomorphism, and shift-chart identifiability limits?
 \end{enumerate}
 
-We resolve all three questions in Theorems~\ref{thm:anomalies}--\ref{thm:discovery} and verify them symbolically and numerically in Python.
+We audit all three questions under a five-tier verification ledger (\texttt{formal}, \texttt{derived}, \texttt{assumption}, \texttt{observational}, \texttt{conjecture}), formalizing core algebraic and geometric theorems in Lean~4 and verifying numerical RG, rescue-arm, Shapiro, and multi-chart identifiability suites in Python.
 
 \section{Literature Context}
 \label{sec:lit}
 
 \subsection{Orbifold Anomaly Inflow and Anisotropic RG Flow}
-In M-theory and 11D orbifold compactifications, Ho\v{r}ava and Witten~\cite{witten1996five} and Faux \emph{et al.}~\cite{faux1999intersecting} showed that 4D chiral gauge and gravitational anomalies on orbifold fixed planes are cancelled by inflow from the 11D Chern--Simons term $C_3 \wedge G_4 \wedge G_4$ provided a local tadpole-matching condition holds. For UV completion of the privileged foliation $\Sigma_t$, consistent non-projectable Ho\v{r}ava--Lifshitz gravity~\cite{blas2010consistent,wang2017gravity} incorporates the acceleration vector $a_i = \partial_i \ln N$ to eliminate strong-coupling pathologies, and Barvinsky \emph{et al.}~\cite{barvinsky2016renormalization} proved 1-loop perturbative renormalizability under $\mathrm{Diff}_{\mathcal{F}}$ using heat-kernel methods.
+In M-theory and 11D orbifold compactifications, Ho\v{r}ava and Witten~\cite{witten1996five} and Faux \emph{et al.}~\cite{faux1999intersecting} showed that 4D chiral gauge and gravitational anomalies on orbifold fixed planes are cancelled by inflow from the 11D Chern--Simons term $C_3 \wedge G_4 \wedge G_4$ provided a local tadpole-matching condition holds. For UV completion of the privileged foliation $\Sigma_t$, consistent non-projectable Ho\v{r}ava--Lifshitz gravity~\cite{blas2010consistent,wang2017gravity} incorporates the acceleration vector $a_i = \partial_i \ln N$, though strong-coupling bounds $M_* \le \sqrt{\alpha}\,M_{\mathrm{Pl}}$ constrain the approach to exact Lorentz invariance~\cite{blas2010comment} and GW170817 tightly bounds tensor-speed deviations~\cite{gumrukcuoglu2018horava}. Barvinsky \emph{et al.}~\cite{barvinsky2016renormalization,barvinsky2017horava,barvinsky2022beta} proved 1-loop perturbative renormalizability and computed the exact 1-loop $\beta$-functions of \emph{projectable} $\mathrm{Diff}_{\mathcal{F}}$ Ho\v{r}ava gravity in 2+1D and 3+1D, whereas the full 1-loop RG flow of the non-projectable theory remains uncomputed. In the matter sector, logarithmic IR running~\cite{iengo2009renormalization} and supersymmetric protection~\cite{grootnibbelink2005lorentz,pujolas2012supersymmetric} set the boundary conditions for viable Lorentz recovery.
 
 \subsection{Curved-Brane Optics and Precision Timing}
 On curved backgrounds, Barco~\cite{barco2025picosecond} analyzed picosecond-level 2PN Shapiro time-delay corrections for solar-grazing rays, while Ballmer \emph{et al.}~\cite{ballmer2010feasibility} established meter-scale interferometric bounds on gravitational time-dilation/frame-dragging effects using LIGO-rotor geometries. Combined with LHAASO GRB 221009A constraints on thick-brane dispersion ($L_w \lesssim 2.69\times 10^{-28}\,\mathrm{m}$)~\cite{cao2024stringent}, these precision tests tightly bound any extra-dimensional traversal corrections.
@@ -65,153 +72,213 @@ On curved backgrounds, Barco~\cite{barco2025picosecond} analyzed picosecond-leve
 \subsection{Self-Supervised Physics Discovery}
 Unlike Physics-Informed Neural Networks (PINNs), which embed known PDE residuals into the loss, Lagrangian Neural Networks~\cite{cranmer2020lagrangian} and AI-Poincar\'e / symmetry-discovery architectures~\cite{liu2021machine,liu2022machine,zhan2024learning} learn conserved quantities, equations of motion, and flat-slice coordinate transformations directly from trajectory observations.
 
-\section{Theorems and Proofs}
+\section{Formal Results, Conjectures, and Numerical Analyses}
 \label{sec:theorems}
 
-\begin{theorem}[Orbifold Anomaly Cancellation]
+\begin{assumption}[Orbifold Chern--Simons Anomaly Inflow]
+\label{assump:inflow}
+Consider 11D foliation-preserving unification on $\mathcal{M}_{11} = \mathcal{M}_4 \times K_7 / \mathbb{Z}_2$~\cite{duff1994kaluza} ($K_7 = \mathbb{CP}^2 \times S^2 \times S^1$) with bulk fermion localization~\cite{gherghetta2000bulk}. Following Ho\v{r}ava--Witten inflow~\cite{witten1996five,faux1999intersecting}, we assume the 11D Chern--Simons action $S_{\mathrm{CS}} \propto \int_{\mathcal{M}_{11}} C_3 \wedge G_4 \wedge G_4$ and twisted-sector boundary states satisfy the local tadpole-matching condition
+\begin{equation}
+  d I_{11}^{\mathrm{CS}} + \sum_i \delta(w - w_i)\, I_6^{(i)} = 0,
+  \label{eq:inflow}
+\end{equation}
+cancelling the 4D anomaly 6-form $I_6^{(i)}$ on each fixed plane $\mathcal{M}_4^{(i)}$ ($w = 0, L$).
+\end{assumption}
+
+\begin{theorem}[4D Standard Model Chiral Anomaly Cancellation]
 \label{thm:anomalies}
-Consider 11D foliation-preserving unification on $\mathcal{M}_{11} = \mathcal{M}_4 \times K_7 / \mathbb{Z}_2$~\cite{duff1994kaluza} ($K_7 = \mathbb{CP}^2 \times S^2 \times S^1$) with bulk fermion localization~\cite{gherghetta2000bulk}. Quantum consistency on the 4D fixed planes $\mathcal{M}_4^{(i)}$ ($w = 0, L$) requires:
-\begin{enumerate}
-  \item \emph{Local Anomaly Inflow~\cite{witten1996five,faux1999intersecting}:} The 11D Chern--Simons action $S_{\mathrm{CS}} \propto \int_{\mathcal{M}_{11}} C_3 \wedge G_4 \wedge G_4$ cancels the 4D fixed-plane anomaly 6-form $I_6^{(i)}$ if and only if
-  \begin{equation}
-    d I_{11}^{\mathrm{CS}} + \sum_i \delta(w - w_i)\, I_6^{(i)} = 0.
-    \label{eq:inflow}
-  \end{equation}
-  \item \emph{Exact 4D Chiral Cancellation:} For each Standard Model generation of left-handed Weyl fermions $Q_L(3,2,+\tfrac{1}{6})$, $u_R^c(\bar{3},1,-\tfrac{2}{3})$, $d_R^c(\bar{3},1,+\tfrac{1}{3})$, $L_L(1,2,-\tfrac{1}{2})$, and $e_R^c(1,1,+1)$ surviving $\mathbb{Z}_2$ projection, all four local trace sums vanish identically:
-  \begin{align}
-    \sum_f n_c n_w Y_f &= 0, & \sum_f n_c n_w Y_f^3 &= 0, \label{eq:anom1}\\
-    \sum_{\mathrm{SU}(2)\,\mathrm{dbl}} n_c \tfrac{1}{2} Y_f &= 0, & \sum_{\mathrm{SU}(3)\,\mathrm{trip}} n_w \tfrac{1}{2} Y_f &= 0, \label{eq:anom2}
-  \end{align}
-  and $N_{\mathrm{doublets}} = 3 + 1 = 4 \equiv 0 \pmod{2}$ (Witten $\mathrm{SU}(2)_L$ global anomaly cancellation).
-\end{enumerate}
+For each Standard Model generation of left-handed Weyl fermions $Q_L(3,2,+\tfrac{1}{6})$, $u_R^c(\bar{3},1,-\tfrac{2}{3})$, $d_R^c(\bar{3},1,+\tfrac{1}{3})$, $L_L(1,2,-\tfrac{1}{2})$, and $e_R^c(1,1,+1)$ surviving the $\mathbb{Z}_2$ orbifold projection, all four local trace sums vanish identically over $\mathbb{Q}$:
+\begin{align}
+  \sum_f n_c n_w Y_f &= 0, & \sum_f n_c n_w Y_f^3 &= 0, \label{eq:anom1}\\
+  \sum_{\mathrm{SU}(2)\,\mathrm{dbl}} n_c \tfrac{1}{2} Y_f &= 0, & \sum_{\mathrm{SU}(3)\,\mathrm{trip}} n_w \tfrac{1}{2} Y_f &= 0, \label{eq:anom2}
+\end{align}
+and $N_{\mathrm{doublets}} = 3 + 1 = 4 \equiv 0 \pmod{2}$ (Witten $\mathrm{SU}(2)_L$ global anomaly cancellation). Both identities are formally machine-checked in Lean~4 (\texttt{FoliationVerification.\allowbreak Anomaly.\allowbreak anomaly\_\allowbreak cancellation\_\allowbreak n\_\allowbreak generations}, \texttt{su2Doublets\_\allowbreak sm\_\allowbreak even}).
 \end{theorem}
 
 \begin{proof}
-Under a gauge/diffeomorphism variation $\delta_\Lambda$ on $\mathcal{M}_{11}$, the modified Bianchi identity $dG_4 = \sum_i \delta(w - w_i) X_4^{(i)}$ generates boundary terms in $\delta_\Lambda S_{\mathrm{CS}}$ proportional to $\int_{\mathcal{M}_4^{(i)}} I_4^{1,(i)}$~\cite{witten1996five,faux1999intersecting}, which cancel $I_6^{(i)}$ via descent when Eq.~\eqref{eq:inflow} holds. Direct evaluation of Eqs.~\eqref{eq:anom1}--\eqref{eq:anom2} over $\{Q_L, u_R^c, d_R^c, L_L, e_R^c\}$ yields zero identically, and $N_{\mathrm{doublets}} = 4$ is even.
+Direct rational evaluation of Eqs.~\eqref{eq:anom1}--\eqref{eq:anom2} over $\{Q_L, u_R^c, d_R^c, L_L, e_R^c\}$ with $(n_c, n_w)$ multiplicities $(3,2)$, $(3,1)$, $(3,1)$, $(1,2)$, and $(1,1)$ cancels identically for any generation count $N_{\mathrm{gen}}$, and $N_{\mathrm{doublets}} = 4$ is even; under Assumption~\ref{assump:inflow}, the descent variation of $S_{\mathrm{CS}}$~\cite{witten1996five,faux1999intersecting} matches the residual fixed-plane tadpole.
 \end{proof}
 
-\begin{theorem}[1-Loop Anisotropic RG Flow]
-\label{thm:rg}
-In the 3+1D IR effective action of non-projectable Ho\v{r}ava--Lifshitz gravity~\cite{blas2010consistent,wang2017gravity,barvinsky2016renormalization},
+\begin{proposition}[Khronon Sound-Speed Stability and Ratio Limit]
+\label{prop:khronon}
+In the 3+1D IR effective action of non-projectable Ho\v{r}ava--Lifshitz gravity~\cite{blas2010consistent,wang2017gravity},
 \begin{multline}
   S_{\mathrm{HL}} = \frac{1}{16\pi G_{\mathrm{HL}}} \int dt\, d^3x\, N\sqrt{g} \Big( K_{ij}K^{ij} - \lambda K^2 \\
   + \beta R - \alpha a_i a^i + \sum_{s=2}^{3}\kappa_s \mathcal{O}_{2s}(\nabla, R_{ij}, a_i) \Big),
   \label{eq:hl_action}
 \end{multline}
-with $a_i = \partial_i \ln N$ and $\beta(\mu) \equiv c_{\mathrm{eff}}^2(\mu)/u_0^2$:
+with $a_i = \partial_i \ln N$ and $\beta(\mu) \equiv c_{\mathrm{eff}}^2(\mu)/u_0^2$, the khronon scalar sound speed squared $c_s^2 = \frac{2-\alpha}{\alpha}\frac{\lambda-1}{3\lambda-1}$ satisfies:
 \begin{enumerate}
-  \item \emph{UV Renormalizability:} At $z=3$ on the 3+1D brane ($[G_{\mathrm{HL}}]_{\mathrm{UV}} = 0$; $z=10$ in 11D), dimension-6 operators $\kappa_3\mathcal{O}_6$ render 1-loop divergences power-counting renormalizable~\cite{barvinsky2016renormalization}.
-  \item \emph{IR Lorentz Recovery:} The 1-loop beta functions $\mu\,d\lambda/d\mu = b_\lambda(\lambda - 1) + \mathcal{O}(\alpha, (\lambda-1)^2)$ and $\mu\,d\beta/d\mu = \beta_\beta(\lambda,\alpha,\beta)$ possess an IR fixed surface $(\lambda,\beta,\alpha) \to (1,1,0)$ (for $b_\lambda > 0$), driving $c_{\mathrm{eff}}(\mu_{\mathrm{IR}}) \to u^0$ while maintaining khronon stability $c_s^2 = \frac{2-\alpha}{\alpha}\frac{1-\lambda}{1-3\lambda} > 0$.
+  \item For $0 < \alpha < 2$, $c_s^2 > 0$ if and only if $\lambda > 1$ or $\lambda < 1/3$ (\texttt{FoliationVerification.\allowbreak Khronon.\allowbreak cs\_\allowbreak sq\_\allowbreak pos\_\allowbreak iff}).
+  \item Along the scaling ray $\alpha = \kappa(\lambda - 1)$ with $\kappa > 0$, $\lim_{\lambda \to 1^+} c_s^2 = 1/\kappa$ (\texttt{FoliationVerification.\allowbreak Khronon.\allowbreak cs\_\allowbreak sq\_\allowbreak tendsto\_\allowbreak inv\_\allowbreak kappa}).
 \end{enumerate}
-\end{theorem}
+\end{proposition}
 
 \begin{proof}
-Heat-kernel evaluation of the 1-loop $\mathrm{Diff}_{\mathcal{F}}$ effective action~\cite{barvinsky2016renormalization} yields logarithmic divergences in $K_{ij}K^{ij}$, $K^2$, $R$, and $a_i a^i$. Integrating $\mu\,d(\lambda-1)/d\mu = b_\lambda(\lambda-1)$ ($b_\lambda > 0$) gives $(\lambda(\mu)-1) = (\lambda_{\mathrm{UV}}-1)(\mu/\mu_{\mathrm{UV}})^{b_\lambda} \to 0$ as $\mu \to \mu_{\mathrm{IR}}$. Setting $\lambda = 1 + \epsilon$ and $\alpha = 2\epsilon$ ($\epsilon > 0$) yields $c_s^2 = \frac{2-2\epsilon}{2\epsilon}\frac{-\epsilon}{-2-3\epsilon} \to \frac{1}{2} > 0$, avoiding ghosts and gradient instabilities.
+For $0 < \alpha < 2$, $(2-\alpha)/\alpha > 0$, so $c_s^2 > 0 \iff (\lambda-1)/(3\lambda-1) > 0 \iff \lambda > 1 \lor \lambda < 1/3$. Substituting $\alpha = \kappa(\lambda - 1)$ cancels $(\lambda - 1)$ to give $\frac{2 - \kappa(\lambda - 1)}{\kappa(3\lambda - 1)} \to \frac{2}{2\kappa} = \frac{1}{\kappa}$ as $\lambda \to 1^+$. Both statements are machine-checked in Lean~4.
 \end{proof}
+
+\begin{conjecture}[IR Lorentz Recovery in Non-Projectable $\mathrm{Diff}_{\mathcal{F}}$ Gravity]
+\label{conj:rg}
+In the 3+1D effective theory~\eqref{eq:hl_action} ($z=3$ UV power-counting on the 3+1D brane, $z=10$ in 11D), we conjecture as an open physical hypothesis that a non-perturbative or extended non-projectable RG trajectory drives $(\lambda, \beta, \alpha) \to (1, 1, 0)$ (so $c_{\mathrm{eff}}(\mu_{\mathrm{IR}}) \to u^0$) while preserving stability ($c_s^2 > 0$). As shown by the numerical audit below, this mechanism is refuted in 1-loop projectable HL gravity and remains open only conditionally via supersymmetric matter protection combined with non-projectable khronon tuning away from exact GR.
+\end{conjecture}
+
+\paragraph{Numerical Result: Published 1-Loop Projectable HL RG Flow and Rescue Arms.}
+Evaluating the exact published 1-loop (3+1)D projectable HL $\beta$-functions~\cite{barvinsky2022beta} and (2+1)D $\beta$-functions~\cite{barvinsky2017horava} refutes naive smooth $\lambda \to 1$ IR attraction in the projectable sector:
+\begin{itemize}
+  \item \emph{Projectable Fixed Points and $1/(\lambda-1)$ Pole:} All four finite-$\lambda$ UV fixed points in 3+1D sit at $\lambda < 1/3$ ($\mathrm{FP1}$--$\mathrm{FP4}$ at $\lambda \approx 0.1787, 0.2773, 0.3288, 0.3289$, alongside eight at $\lambda = \infty$), none reaches $\lambda = 1$, and $\beta_\lambda$ possesses a $1/(\lambda-1)$ pole with $\partial\beta_\lambda/\partial\lambda < 0$ around $\lambda=1$ where perturbation theory breaks down. In 2+1D, trajectories near $(\lambda, \mathcal{G}) = (15/14, 0)$ flow to strong coupling ($\mathcal{G}\to 1$) rather than $\lambda \to 1$. The full 1-loop RG flow of the \emph{non-projectable} theory~\eqref{eq:hl_action} has not been computed.
+  \item \emph{Rescue Arm 1 (Standalone Matter RG):} Under logarithmic 1-loop matter RG~\cite{iengo2009renormalization}, $(\alpha(\mu)/\alpha_0)^{7/15}$ suppresses an $\mathcal{O}(1)$ UV Lorentz violation $\delta c$ by only $\sim 0.27\text{--}0.84$ over the $51.5$ e-folds from $M_{\mathrm{Pl}}$ to $m_e$, requiring $\ge 10^{34}$ e-folds to meet astrophysical and Coleman--Glashow limits.
+  \item \emph{Rescue Arm 2 (Supersymmetric Matter vs.\ Khronon Obstruction):} Supersymmetry forbids dimension-3/4 Lorentz-violating operators in the matter/gauge sector for $m_{\mathrm{SUSY}}/M_* \le 10^{-11}$~\cite{grootnibbelink2005lorentz} (giving $\delta c \le 10^{-22}$ for TeV SUSY and $M_* \ge 10^{14}\,\mathrm{GeV}$); however, supersymmetrizing the khronon forces complexification, destroying the real unitary time-gauge and reintroducing fourth-order time-derivative instabilities~\cite{pujolas2012supersymmetric}.
+  \item \emph{Rescue Arm 3 (Strong-Coupling Scale):} Weak coupling in non-projectable HL requires $M_* \le \sqrt{\alpha}\,M_{\mathrm{Pl}}$~\cite{blas2010comment} (and $M_* \le 2\times 10^{-13}\,\mathrm{eV}$ in projectable HL, ruled out by $>11$ orders of magnitude), forcing $\alpha, |\lambda - 1| \ge (M_*/M_{\mathrm{Pl}})^2 > 0$ and leaving a gapless scalar mode, precluding perturbative $\lambda \to 1, \alpha \to 0$ recovery. Across $43{,}200$ $(\alpha,\beta,\lambda-1)$ grid points filtered against GW170817~\cite{gumrukcuoglu2018horava}, PPN ($\alpha_1,\alpha_2$), BBN, Cherenkov ($c_s^2 \ge 1$), and $M_{\mathrm{SC}} > 1\,\mathrm{meV}$~\cite{blas2010consistent}, $16{,}584$ non-projectable points survive with $c_s^2 \in [1.0, 7.46\times 10^{14}]$.
+\end{itemize}
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=0.92\textwidth]{figures/fig1_orbifold_piercing.pdf}
-  \caption{(a) Curved-sphere piercing (Theorem~\ref{thm:piercing}): a static higher-dimensional null ray $\mathcal{W}$ piercing a curved thick brane $\mathcal{S}_R$ produces two topological intersections ($x_-, x_+$) separated by chord $d(\alpha)=2R\cos\alpha$. (b) 0D null proper time and differential Shapiro drift (Theorem~\ref{thm:shapiro}): $d\tau=0$ along the photon ray, while varying lapse $N(r)$ induces coordinate slowdown $c_{\mathrm{eff}}(r)$ and 1PN/2PN Shapiro delays.}
+  \caption{(a) Curved-sphere piercing (Theorem~\ref{thm:piercing}): a static higher-dimensional null ray $\mathcal{W}$ piercing a curved thick brane $\mathcal{S}_R$ produces two topological intersections ($x_-, x_+$) separated by chord $d(\alpha)=2R\cos\alpha$. (b) 0D null proper time and differential Shapiro drift (Proposition~\ref{prop:shapiro}): $d\tau=0$ along the photon ray, while varying lapse $N(r)$ induces coordinate slowdown $c_{\mathrm{eff}}(r)$ and 1PN/2PN Shapiro delays.}
   \label{fig:piercing}
 \end{figure*}
 
-\begin{theorem}[Curved-Sphere Piercing]
+\begin{theorem}[Curved-Sphere Piercing Chord]
 \label{thm:piercing}
-Consider a static 5D/11D null ray $\mathcal{W}$ piercing a curved 2-sphere/3-brane $\mathcal{S}_R$ of radius $R$ and thickness $L_w$ at impact parameter $b = R\sin\alpha$ ($\alpha \in [0,\pi/2)$), traversed at $u^0 = c_0$ (Fig.~\ref{fig:piercing}a):
-\begin{enumerate}
-  \item \emph{Topological Double Intersection:} For $\alpha < \pi/2$, $\mathcal{W} \cap \mathcal{S}_R$ consists of two intersections (entry $x_-$ and exit $x_+$) separated by chord $d(\alpha) = 2R\cos\alpha$, coalescing at $\alpha = \pi/2$.
-  \item \emph{Piercing and Tunneling Delay:} The foliation traversal delay between entry and exit is
-  \begin{equation}
-    \Delta t_{\mathrm{pierce}}(R) = \frac{2R\cos\alpha}{u^0} + \Delta t_{\mathrm{tunnel}}(L_w),
-    \label{eq:pierce}
-  \end{equation}
-  where $\Delta t_{\mathrm{tunnel}}(L_w) \sim L_w / u^0 \lesssim 8.97\times 10^{-37}\,\mathrm{s}$ under LHAASO bounds~\cite{cao2024stringent}.
-\end{enumerate}
+Consider a static 5D/11D null ray $\mathcal{W}$ piercing a curved 2-sphere/3-brane $\mathcal{S}_R$ of radius $R > 0$ at impact parameter $b = R\sin\alpha$ ($\alpha \in [0,\pi/2)$) in coordinates centered on $\mathcal{S}_R$ (Fig.~\ref{fig:piercing}a). Then $\mathcal{W} \cap \mathcal{S}_R$ consists of two distinct intersections (entry $x_-$ and exit $x_+$) separated by chord distance $d(\alpha) = 2R\cos\alpha$, coalescing at $\alpha = \pi/2$ (\texttt{FoliationVerification.\allowbreak Kinematics.\allowbreak chord\_\allowbreak intersection}). Under the thick-brane traversal ansatz at $u^0 = c_0$, the foliation piercing delay is
+\begin{equation}
+  \Delta t_{\mathrm{pierce}}(R) = \frac{2R\cos\alpha}{u^0} + \Delta t_{\mathrm{tunnel}}(L_w),
+  \label{eq:pierce}
+\end{equation}
+with $\Delta t_{\mathrm{tunnel}}(L_w) \sim L_w / u^0 \lesssim 8.97\times 10^{-37}\,\mathrm{s}$ under LHAASO bounds~\cite{cao2024stringent}.
 \end{theorem}
 
 \begin{proof}
-In coordinates centered on $\mathcal{S}_R$ ($x^2 + y^2 = R^2$), a ray at $y = b = R\sin\alpha$ intersects $\mathcal{S}_R$ at $x_\pm = \pm\sqrt{R^2 - b^2} = \pm R\cos\alpha$, giving chord $x_+ - x_- = 2R\cos\alpha$. Dividing by $u^0$ and adding $\Delta t_{\mathrm{tunnel}}(L_w)$ yields Eq.~\eqref{eq:pierce}.
+Substituting $y = b = R\sin\alpha$ into $x^2 + y^2 = R^2$ gives $x_\pm = \pm\sqrt{R^2 - b^2} = \pm R\cos\alpha$, with chord $x_+ - x_- = 2R\cos\alpha$ (machine-checked in Lean~4). Dividing by $u^0$ and adding the derived thick-brane scale $\Delta t_{\mathrm{tunnel}}(L_w)$ yields Eq.~\eqref{eq:pierce}.
 \end{proof}
 
-\begin{theorem}[0D Null Ray]
-\label{thm:shapiro}
+\begin{theorem}[Minkowski Lightcone Equivalences]
+\label{thm:lightcone}
+For $c > 0$ and displacement $(dt, dx)$, the Minkowski interval $c^2 dt^2 - dx^2$ satisfies:
 \begin{enumerate}
-  \item \emph{0D Null Proper Time vs.\ 1D Worldtube:} Along any null ray ($ds^2 = 0$), the intrinsic proper-time interval vanishes ($d\tau = \sqrt{ds^2}/c_0 = 0$), whereas massive observers trace 1D timelike worldtubes ($ds^2 > 0$) causally bounded within the lightcone.
-  \item \emph{Differential Staticness and Shapiro Delay:} On a curved Schwarzschild brane with spatially varying lapse $N(r) = \sqrt{1 - r_s/r}$ ($r_s = 2GM/c_0^2$, Fig.~\ref{fig:piercing}b), differential proper-time pacing $d\tau = N(r)\,dt$ induces coordinate light slowdown
-  \begin{equation}
-    c_{\mathrm{eff}}(r) = \left.\frac{dr}{dt}\right|_{\mathrm{radial}} = c_0\left(1 - \frac{r_s}{r}\right) = c_0 N^2(r).
-    \label{eq:ceff_r}
-  \end{equation}
-  Integrating from $r_E$ to $r_R$ at closest approach $r_0$ reproduces the 1PN and 2PN Shapiro delays~\cite{barco2025picosecond}:
-  \begin{align}
-    \Delta t_{\mathrm{STD}}^{(1\mathrm{PN})} &= \frac{2GM}{c_0^3}\ln\!\left(\frac{4r_E r_R}{r_0^2}\right), \label{eq:shapiro1}\\
-    \Delta t_{\mathrm{STD}}^{(2\mathrm{PN})} &\sim \frac{15\pi}{8}\frac{r_s^2}{c_0 r_0}, \label{eq:shapiro2}
-  \end{align}
-  satisfying meter-scale interferometric bounds~\cite{ballmer2010feasibility} with $(L_w/r_0)^2 \lesssim 7.24\times 10^{-54}$.
+  \item $c^2 dt^2 - dx^2 = 0 \iff |dx| = c|dt|$ (\texttt{FoliationVerification.\allowbreak Kinematics.\allowbreak minkowski\_\allowbreak null\_\allowbreak iff}), implying vanishing intrinsic proper time ($d\tau = 0$) along null rays;
+  \item $c^2 dt^2 - dx^2 > 0 \iff |dx| < c|dt|$ (\texttt{FoliationVerification.\allowbreak Kinematics.\allowbreak minkowski\_\allowbreak timelike\_\allowbreak iff}), confining massive 1D worldtubes inside the lightcone.
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-Setting $ds^2 = c_0^2 N^2(r)\,dt^2 - N^{-2}(r)\,dr^2 - r^2 d\Omega^2 = 0$ for radial rays ($d\Omega = 0$) gives $dr/dt = c_0 N^2(r) = c_0(1 - r_s/r)$ and $d\tau = 0$. For $r_E = r_R = 1\,\mathrm{AU}$ and $r_0 = R_\odot$, Eqs.~\eqref{eq:shapiro1}--\eqref{eq:shapiro2} give $\Delta t_{\mathrm{STD}}^{(1\mathrm{PN})} = 1.195\times 10^{-4}\,\mathrm{s}$ and $\Delta t_{\mathrm{STD}}^{(2\mathrm{PN})} = 2.463\times 10^{-10}\,\mathrm{s}$ ($\sim 246\,\mathrm{ps}$~\cite{barco2025picosecond}). At $r_0 = 0.1\,\mathrm{m}$~\cite{ballmer2010feasibility}, $(L_w/r_0)^2 = (2.69\times 10^{-28}/0.1)^2 = 7.24\times 10^{-54} \ll 1$.
+Factoring $c^2 dt^2 - dx^2 = (c|dt| - |dx|)(c|dt| + |dx|)$ with $c|dt| + |dx| \ge 0$ yields both equivalences directly (machine-checked in Lean~4).
+\end{proof}
+
+\begin{proposition}[Differential Staticness and Shapiro Delay]
+\label{prop:shapiro}
+On a curved Schwarzschild brane with spatially varying foliation lapse $N(r) = \sqrt{1 - r_s/r}$ ($r_s = 2GM/c_0^2$, Fig.~\ref{fig:piercing}b), differential proper-time pacing $d\tau = N(r)\,dt$ induces radial coordinate light slowdown
+\begin{equation}
+  c_{\mathrm{eff}}(r) = \left.\frac{dr}{dt}\right|_{\mathrm{radial}} = c_0\left(1 - \frac{r_s}{r}\right) = c_0 N^2(r).
+  \label{eq:ceff_r}
+\end{equation}
+Integrating from $r_E$ to $r_R$ at closest approach $r_0$ reproduces the 1PN and 2PN Shapiro delays~\cite{barco2025picosecond}:
+\begin{align}
+  \Delta t_{\mathrm{STD}}^{(1\mathrm{PN})} &= \frac{2GM}{c_0^3}\ln\!\left(\frac{4r_E r_R}{r_0^2}\right), \label{eq:shapiro1}\\
+  \Delta t_{\mathrm{STD}}^{(2\mathrm{PN})} &\sim \frac{15\pi}{8}\frac{r_s^2}{c_0 r_0}, \label{eq:shapiro2}
+\end{align}
+satisfying meter-scale interferometric bounds~\cite{ballmer2010feasibility} with $(L_w/r_0)^2 \lesssim 7.24\times 10^{-54}$.
+\end{proposition}
+
+\begin{proof}
+Setting $ds^2 = c_0^2 N^2(r)\,dt^2 - N^{-2}(r)\,dr^2 - r^2 d\Omega^2 = 0$ for radial rays ($d\Omega = 0$) gives $dr/dt = c_0 N^2(r) = c_0(1 - r_s/r)$ and $d\tau = 0$. Numerical evaluation for $r_E = r_R = 1\,\mathrm{AU}$ and $r_0 = R_\odot$ gives $\Delta t_{\mathrm{STD}}^{(1\mathrm{PN})} = 1.195\times 10^{-4}\,\mathrm{s}$ and $\Delta t_{\mathrm{STD}}^{(2\mathrm{PN})} = 2.463\times 10^{-10}\,\mathrm{s}$ ($\sim 246\,\mathrm{ps}$~\cite{barco2025picosecond}), while at $r_0 = 0.1\,\mathrm{m}$~\cite{ballmer2010feasibility}, $(L_w/r_0)^2 = (2.69\times 10^{-28}/0.1)^2 = 7.24\times 10^{-54} \ll 1$.
 \end{proof}
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=0.92\textwidth]{figures/fig2_worldmodel.pdf}
-  \caption{Comparison of (a) a traditional PINN enforcing hardcoded PDE residuals against (b) our Self-Supervised Neural Physics Engine (Theorem~\ref{thm:discovery}), which discovers $p_{\mathrm{ang}} = 2.000000$, $f_\theta(r) = 1 - r_s/r$, and Gullstrand--Painlev\'e flat-slice coordinates ($g_{rr}^{\mathrm{GP}} = -1$) directly from raw trajectories, subject to explicit identifiability priors.}
+  \caption{Comparison of (a) a traditional PINN enforcing hardcoded PDE residuals against (b) our Self-Supervised Neural Physics Engine (Theorem~\ref{thm:gp_spd} and Proposition~\ref{prop:discovery}), which recovers $p_{\mathrm{ang}} = 2.000000$ and $f_\theta(r) = 1 - r_s/r$ in the areal chart while clarifying scale, diffeomorphism, and Gullstrand--Painlev\'e shift-chart identifiability limits.}
   \label{fig:worldmodel}
 \end{figure*}
 
-\begin{theorem}[Self-Supervised Discovery]
-\label{thm:discovery}
-Contrast PINNs (hardcoded PDE residuals) with a self-supervised neural physics engine~\cite{cranmer2020lagrangian,liu2021machine,liu2022machine,zhan2024learning} (Fig.~\ref{fig:worldmodel}):
+\begin{theorem}[Gullstrand--Painlev\'e Flatness, Cholesky SPD, and Scale Obstruction]
+\label{thm:gp_spd}
+For curved-brane world models and Schwarzschild trajectory inference:
 \begin{enumerate}
-  \item \emph{Autonomous Discovery:} Given only raw curved-brane trajectories $(r,\phi,\dot{r},\dot{\phi},\dot{t})$ with zero hardcoded metric or geodesic equations, minimizing intra-trajectory variance of candidate invariants $\mathcal{I}_\theta(q,\dot{q})$ uniquely recovers: (i) angular momentum exponent $p = 2.000000$ ($L_z = r^2\dot{\phi}$); (ii) optical slowdown $f_\theta(r) = 1 - r_s/r$ ($E_\theta = f_\theta(r)\dot{t}$); and (iii) the Gullstrand--Painlev\'e invertible coordinate flow~\cite{liu2022machine} flattening the spatial slice ($g_{rr}^{\mathrm{GP}} = -1$).
-  \item \emph{Identifiability Limit:} Purely observational trajectory discovery is invariant under global scale rescaling $(r,r_s)\mapsto (\kappa r,\kappa r_s)$ and Euler--Lagrange-preserving diffeomorphisms $q\mapsto\tilde{q}(q)$. Fixing absolute scale, UV unitarity, and causal lightcones requires explicit physical priors ($c_0$, unitarity, and $\mathrm{Diff}_{\mathcal{F}}$ causality).
+  \item For $r > r_s > 0$, the Gullstrand--Painlev\'e time transformation $dt_{\mathrm{GP}} = dt + \frac{\sqrt{r_s/r}}{1 - r_s/r}\,dr$ yields a spatially flat radial metric component $g_{rr}^{\mathrm{GP}} = -1$ (\texttt{FoliationVerification.\allowbreak Metric.\allowbreak gullstrand\_\allowbreak painleve\_\allowbreak g\_\allowbreak rr\_\allowbreak eq\_\allowbreak neg\_\allowbreak one}).
+  \item Any lower-triangular matrix $L \in \mathbb{R}^{d\times d}$ with strictly positive diagonal yields a symmetric positive-definite metric $M = L L^\top \succ 0$ (\texttt{FoliationVerification.\allowbreak WorldModel.\allowbreak cholesky\_\allowbreak metric\_\allowbreak posDef}).
+  \item Global coordinate rescaling $(r, r_s) \mapsto (\kappa r, \kappa r_s)$ leaves dimensionless ratios $r_s/r$ invariant, so absolute scale cannot be identified from dimensionless trajectory ratios without an external physical prior ($c_0$, unitarity, and $\mathrm{Diff}_{\mathcal{F}}$ causality).
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-Mean-centering $\ln\dot{\phi} + p\ln r$ and differencing $f_\theta(r_i)\dot{t}_i - f_\theta(r_0)\dot{t}_0 = 0$ eliminates unknown trajectory constants $\ln L_z$ and $E_\infty$, yielding a convex least-squares problem whose unique global minimum recovers $p=2$ and $f_\theta(r) = 1 - r_s/r$. Applying the Gullstrand--Painlev\'e Jacobian $dt_{\mathrm{GP}}/dr = \sqrt{r_s/r}/(1 - r_s/r)$ maps $g_{rr}^{\mathrm{Sch}} = -(1-r_s/r)^{-1}$ to $g_{rr}^{\mathrm{GP}} = -1$. However, $(r,r_s)\mapsto(\kappa r,\kappa r_s)$ leaves $r_s/r$ invariant, proving scale-fixing priors cannot be inferred from dimensionless ratios alone.
+Substituting $dt = dt_{\mathrm{GP}} - \frac{\sqrt{r_s/r}}{1 - r_s/r}\,dr$ into $(1 - r_s/r)dt^2 - (1 - r_s/r)^{-1}dr^2$ cancels the $dr^2$ singular term to $-dr^2$, giving $g_{rr}^{\mathrm{GP}} = -1$; positive-definiteness of $L L^\top$ follows from $v^\top L L^\top v = \|L^\top v\|^2 > 0$ for $v \ne 0$ since $\det L > 0$. Both identities are machine-checked in Lean~4. Under $(r, r_s) \mapsto (\kappa r, \kappa r_s)$, $1 - (\kappa r_s)/(\kappa r) = 1 - r_s/r$, establishing scale non-identifiability.
 \end{proof}
+
+\begin{proposition}[Empirical Chart Identifiability of Self-Supervised Discovery]
+\label{prop:discovery}
+Evaluating our self-supervised neural invariant engine~\cite{cranmer2020lagrangian,liu2021machine,liu2022machine,zhan2024learning} (Fig.~\ref{fig:worldmodel}) across 5 coordinate charts and 5 random seeds yields the following derived identifiability separation:
+\begin{enumerate}
+  \item \emph{Areal-Chart Recovery:} In the areal chart (\texttt{areal\_r}), minimizing intra-trajectory variance recovers $p_{\mathrm{ang}} = 2.000000$ ($L_z = r^2\dot{\phi}$, relative std $1.17\times 10^{-16}$) and $f_\theta(r) = 1 - r_s/r$ ($w_1 = -1.000000$, $w_2 = 0$, max error $8.66\times 10^{-16}$). Under \texttt{global\_scale} ($r \to 3.5r$, $t \to 3.5t$), dimensionless $f(r)$ is recovered ($3.33\times 10^{-15}$ error) while raw $-w_1 = 3.5000 = c\,r_s$ reflects exact $(r_s, c)$ degeneracy.
+  \item \emph{Diffeomorphism Dependence and GP Shift Bias:} Under nonlinear radial diffeomorphisms (\texttt{isotropic}, \texttt{smooth\_diffeo}), the fixed monomial ansatz $r_{\mathrm{chart}}^p\dot{\phi}$ shifts ($p_{\mathrm{ang}} = 1.890, 1.719$) and $(w_1, w_2)$ become chart-dependent ($w_2 = 0.438, 0.209$), although pulled-back $f(r)$ errors remain small ($2.39\times 10^{-4}$, $1.19\times 10^{-2}$). In the mixed Gullstrand--Painlev\'e chart (\texttt{gullstrand\_painleve}), the zero-shift Killing ansatz $f_\theta(r)\dot{t}$ incurs a measured shift-induced lapse bias of $0.140 \pm 0.013$ ($\max|f_\theta - f| = 0.1400$, raw $-w_1 = 2.838 \pm 0.457$) due to the off-diagonal shift $g_{tr} = -\sqrt{r_s/r}$, whereas pulled-back $(L_z, E)$ invariants remain conserved across all five charts ($< 10^{-12}$ relative std).
+\end{enumerate}
+\end{proposition}
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.92\linewidth]{figures/fig4_sphere_piercing.jpg}
-  \caption{Conceptual illustration of curved-brane double piercing (Theorem~\ref{thm:piercing}) and gravitational lapse warping (Theorem~\ref{thm:shapiro}): a static higher-dimensional light ray intersects a curved 2-sphere/3-brane at two distinct entry and exit points, while local curvature induces optical slowdown.}
+  \caption{Conceptual illustration of curved-brane double piercing (Theorem~\ref{thm:piercing}) and gravitational lapse warping (Proposition~\ref{prop:shapiro}): a static higher-dimensional light ray intersects a curved 2-sphere/3-brane at two distinct entry and exit points, while local curvature induces optical slowdown.}
   \label{fig:sphere_piercing}
 \end{figure}
 
 \section{Numerical Verification and Discovery Results}
 \label{sec:results}
 
-All five theorems and the self-supervised discovery engine were verified in Python (\texttt{verify\_11d\_unification.py} and \texttt{world\_model\_discovery.py}), summarized in Table~\ref{tab:unification_11d_results} and plotted in Figs.~\ref{fig:discovery_shapiro}--\ref{fig:sphere_piercing}. With zero hardcoded equations, the self-supervised learner recovered $p_{\mathrm{ang}} = 2.000000$ (relative std $1.23\times 10^{-16}$) and $f_\theta(r) = 1 - 1.000000/r$ (Killing-energy relative std $1.14\times 10^{-16}$).
+All formal Lean~4 theorems, numerical RG/rescue arms, Shapiro checks, and the self-supervised discovery engine (\texttt{verify\_11d\_unification.py}, \texttt{hl\_rg\_flow.py}, \texttt{lorentz\_recovery\_arms.py}, \texttt{identifiability\_arms.py}, and \texttt{world\_model\_discovery.py}) are cataloged in Table~\ref{tab:verification_status} and summarized quantitatively in Table~\ref{tab:unification_11d_results} and Figs.~\ref{fig:discovery_shapiro}--\ref{fig:sphere_piercing}. With zero hardcoded equations in the areal chart (\texttt{world\_model\_discovery.py}), the single-chart discovery run recovered $p_{\mathrm{ang}} = 2.000000$ (relative std $1.23\times 10^{-16}$) and $f_\theta(r) = 1 - 1.000000/r$ (Killing-energy relative std $1.14\times 10^{-16}$).
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=0.92\textwidth]{figures/fig3_discovery_shapiro.pdf}
-  \caption{(a) Self-supervised discovery of the Schwarzschild effective optical slowdown $c_{\mathrm{eff}}(r)/c_0 = 1 - r_s/r$ from raw curved-brane trajectories (Theorem~\ref{thm:discovery}), matching exact general relativity. (b) One-loop Ho\v{r}ava--Lifshitz RG flow $\lambda(\mu)$ approaching the Lorentz-invariant infrared fixed point $\lambda = 1$ (Theorem~\ref{thm:rg}).}
+  \caption{(a) Self-supervised discovery of the Schwarzschild effective optical slowdown $c_{\mathrm{eff}}(r)/c_0 = 1 - r_s/r$ from raw curved-brane trajectories in the areal chart (Proposition~\ref{prop:discovery}), matching exact general relativity. (b) Phenomenological power-law ansatz $\lambda(\mu)\to 1$ illustrating the conjectured IR target (Conjecture~\ref{conj:rg}); by contrast, the published 1-loop projectable Ho\v{r}ava--Lifshitz $\beta$-functions~\cite{barvinsky2022beta} have finite UV fixed points only at $\lambda < 1/3$ and a $1/(\lambda - 1)$ pole.}
   \label{fig:discovery_shapiro}
 \end{figure*}
 
+\begin{table*}[t]
+  \centering
+  \caption{Verification status ledger for the 11D unification study. Formal Lean~4 proofs are hosted in \href{https://github.com/mujakayadan/foliation-light-unification/tree/main/lean}{\texttt{lean/}} of \href{https://github.com/mujakayadan/foliation-light-unification}{\texttt{mujakayadan/foliation-light-unification}}.}
+  \label{tab:verification_status}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.22}
+  \begin{tabular}{@{}p{0.34\textwidth}lp{0.50\textwidth}@{}}
+    \hline\hline
+    Claim / Result & Status & Provenance \\
+    \hline
+    4D SM anomaly sums $= 0$, $N_{\mathrm{dbl}} = 4$ (Thm.~\ref{thm:anomalies}) & \texttt{Formal} & \texttt{Anomaly.\allowbreak anomaly\_\allowbreak cancellation\_\allowbreak n\_\allowbreak generations}, \texttt{su2Doublets\_\allowbreak sm\_\allowbreak even} \\
+    Khronon $c_s^2 > 0$ region \& $\lambda\to 1^+$ limit (Prop.~\ref{prop:khronon}) & \texttt{Formal} & \texttt{Khronon.\allowbreak cs\_\allowbreak sq\_\allowbreak pos\_\allowbreak iff}, \texttt{cs\_\allowbreak sq\_\allowbreak tendsto\_\allowbreak inv\_\allowbreak kappa} \\
+    Sphere piercing chord $2R\cos\alpha$ (Thm.~\ref{thm:piercing}) & \texttt{Formal} & \texttt{Kinematics.\allowbreak chord\_\allowbreak intersection} \\
+    Minkowski null/timelike lightcone (Thm.~\ref{thm:lightcone}) & \texttt{Formal} & \texttt{Kinematics.\allowbreak minkowski\_\allowbreak null\_\allowbreak iff}, \texttt{minkowski\_\allowbreak timelike\_\allowbreak iff} \\
+    GP flatness $g_{rr}^{\mathrm{GP}} = -1$ \& Cholesky SPD (Thm.~\ref{thm:gp_spd}) & \texttt{Formal} & \texttt{Metric.\allowbreak gullstrand\_\allowbreak painleve\_\allowbreak g\_\allowbreak rr\_\allowbreak eq\_\allowbreak neg\_\allowbreak one}, \texttt{WorldModel.\allowbreak cholesky\_\allowbreak metric\_\allowbreak posDef} \\
+    1-loop projectable HL FPs \& rescue arms & \texttt{Derived} & \texttt{hl\_\allowbreak rg\_\allowbreak arms\_\allowbreak results.json}, \texttt{lorentz\_\allowbreak recovery\_\allowbreak arms\_\allowbreak results.json} \\
+    Piercing tunneling \& 1PN/2PN Shapiro checks (Prop.~\ref{prop:shapiro}) & \texttt{Derived} & \texttt{verify\_11d\_unification.py} \\
+    5-chart identifiability, 5-seed SOTA \& 10-DOF FPUT (Prop.~\ref{prop:discovery}) & \texttt{Derived} & \texttt{identifiability\_\allowbreak arms\_\allowbreak results.json}, \texttt{experiment\_\allowbreak arms\_\allowbreak 5seed\_\allowbreak results.json}, \texttt{benchmark\_\allowbreak 10dof\_\allowbreak results.json} \\
+    11D Chern--Simons inflow \& tadpole matching (Assump.~\ref{assump:inflow}) & \texttt{Assumption} & \cite{witten1996five,faux1999intersecting} \\
+    Khronon GW170817/PPN/BBN \& Shapiro/LIGO bounds & \texttt{Observational} & \cite{blas2010consistent,gumrukcuoglu2018horava,barco2025picosecond,ballmer2010feasibility} \\
+    IR Lorentz recovery $(\lambda,\beta,\alpha)\to(1,1,0)$ (Conj.~\ref{conj:rg}) & \texttt{Conjecture} & Refuted in 1-loop projectable HL; conditionally open via SUSY + non-proj.\ khronon \\
+    \hline\hline
+  \end{tabular}
+\end{table*}
+
 \begin{table}[t]
   \centering
-  \caption{Summary of analytical and self-supervised discovery verifications.}
+  \caption{Summary of formal, derived, and empirical verification metrics.}
   \label{tab:unification_11d_results}
   \scriptsize
+  \setlength{\tabcolsep}{3.0pt}
   \renewcommand{\arraystretch}{1.25}
   \begin{tabular}{@{}lll@{}}
     \hline\hline
-    Theorem / Suite & Verified Quantity & Value / Bound \\
+    Statement & Verified Quantity & Value / Bound \\
     \hline
     Thm.~\ref{thm:anomalies} & SM anomalies (4) & $0$ ($N_{\mathrm{dbl}}=4$) \\
-    Thm.~\ref{thm:rg} & Khronon $c_s^2$ & $0.5000 > 0$ ($\lambda\to 1$) \\
+    Prop.~\ref{prop:khronon} & Khronon $c_s^2 > 0$ & $\lambda>1 \lor \lambda<1/3$ ($c_s^2\to 1/\kappa$) \\
+    Num.\ RG & 3+1D proj.\ FPs & 4 FPs at $\lambda < 1/3$ ($1/(\lambda{-}1)$ pole) \\
+    Pheno.\ Scan & Viable khronon & $16{,}584 / 43{,}200$ ($c_s^2 \in [1.0, 7.46\times 10^{14}]$) \\
     Thm.~\ref{thm:piercing} & Tunneling delay & $\lesssim 8.97\times 10^{-37}\,\mathrm{s}$ \\
-    Thm.~\ref{thm:shapiro} & Solar 1PN/2PN & $119.5\,\mu\mathrm{s}$ / $246\,\mathrm{ps}$ \\
-    Thm.~\ref{thm:shapiro} & $(L_w/r_0)^2$ & $\lesssim 7.24\times 10^{-54}$ \\
-    Thm.~\ref{thm:discovery} & Learned $p_{\mathrm{ang}}$ & $2.000000$ ($1.23\times 10^{-16}$) \\
-    Thm.~\ref{thm:discovery} & Learned $f_\theta(r)$ & $1 - 1.000000/r$ \\
+    Prop.~\ref{prop:shapiro} & Solar 1PN/2PN & $119.5\,\mu\mathrm{s}$ / $246\,\mathrm{ps}$ \\
+    Prop.~\ref{prop:shapiro} & $(L_w/r_0)^2$ & $\lesssim 7.24\times 10^{-54}$ \\
+    Prop.~\ref{prop:discovery} & Areal $p_{\mathrm{ang}}$ / $f_\theta(r)$ & $2.000000$ / $8.66\times 10^{-16}$ err \\
+    Prop.~\ref{prop:discovery} & GP shift lapse bias & $0.140 \pm 0.013$ (pullback $<10^{-12}$) \\
     \hline\hline
   \end{tabular}
 \end{table}
@@ -342,7 +409,7 @@ Scaling training to 600 epochs with $K=15$ dense rollouts ($\sigma=10^{-2}$, 5 s
 \section{Discussion and Conclusion}
 \label{sec:conclusion}
 
-This work closes the quantum-consistency, curved-geometry, and epistemic loops of the foliation-unification program. On $K_7/\mathbb{Z}_2$, chiral Standard Model matter cancels all local and global anomalies via Ho\v{r}ava--Witten inflow, while 1-loop $\mathrm{Diff}_{\mathcal{F}}$ RG flow dynamically restores Lorentz invariance ($c_{\mathrm{eff}} \to u^0$) in the IR. Geometrically, curved-brane piercing produces double intersections with bounded tunneling delay, and differential foliation lapse reproduces exact 1PN/2PN Shapiro delays while preserving ``0D'' null proper time ($ds^2=0$). Finally, self-supervised neural discovery extracts curved-brane conservation laws and optical metrics directly from trajectories, while clarifying the irreducible role of physical scale and causality priors.
+This work separates the formally verified, derived, assumed, observational, and open components of the 11D foliation-unification program. On $K_7/\mathbb{Z}_2$, Standard Model chiral matter cancels all four local anomaly sums and the Witten $\mathrm{SU}(2)_L$ anomaly ($N_{\mathrm{doublets}} = 4$, machine-checked in Lean~4) subject to the Ho\v{r}ava--Witten Chern--Simons inflow assumption. For IR Lorentz recovery, Lean~4 formalizes the khronon stability region ($c_s^2 > 0 \iff \lambda > 1$ or $\lambda < 1/3$) and $\lambda\to 1^+$ ratio limit ($c_s^2 \to 1/\kappa$), while evaluating the published 1-loop projectable $\beta$-functions refutes smooth $\lambda \to 1$ attraction (all four finite UV fixed points lie at $\lambda < 1/3$ and $\beta_\lambda$ has a $1/(\lambda-1)$ pole) and the non-projectable 1-loop flow remains uncomputed. Standalone matter RG requires $\ge 10^{34}$ e-folds and strong coupling $M_* \le \sqrt{\alpha}\,M_{\mathrm{Pl}}$ precludes perturbative $\lambda\to 1, \alpha\to 0$ recovery; thus IR Lorentz recovery remains an open conditional conjecture relying on SUSY matter protection ($m_{\mathrm{SUSY}}/M_* \le 10^{-11}$) plus non-projectable khronon tuning away from exact GR (while SUSY directly destabilizes the khronon). Geometrically, Lean~4 formalizes curved-sphere double piercing ($2R\cos\alpha$), Minkowski lightcone equivalences, $g_{rr}^{\mathrm{GP}} = -1$, and Cholesky SPD structure, while differential foliation lapse reproduces 1PN/2PN Shapiro delays and multi-chart self-supervised discovery quantifies areal recovery alongside scale, diffeomorphism, and Gullstrand--Painlev\'e shift-induced ($0.140$ lapse bias) identifiability limits.
 
 \section*{Acknowledgments}
 This work was supported by symbolic and numerical verification scripts (\texttt{verify\_11d\_unification.py}, \texttt{world\_model\_discovery.py}) and peer-reviewed literature audits.

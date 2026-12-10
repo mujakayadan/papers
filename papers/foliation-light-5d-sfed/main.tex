@@ -18,8 +18,14 @@
 
 \addbibresource{refs.bib}
 
+\makeatletter
+\def\@opargbegintheorem#1#2#3{\trivlist\item[]{\bfseries #1\ #2\ (#3)}\ \itshape}
+\makeatother
 \newtheorem{theorem}{Theorem}
-\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{conjecture}{Conjecture}
+\newtheorem{assumption}{Assumption}
+\newtheorem{observation}{Observational Bound}
 \newtheorem{remark}{Remark}
 \newenvironment{proof}[1][Proof]{\par\noindent\textit{#1.}\ }{\hfill$\square$\par\medskip}
 
@@ -34,7 +40,7 @@
 \begin{@twocolumnfalse}
 \maketitle
 \begin{abstract}
-We formulate and critically evaluate \emph{5D Static Foliation Electrodynamics} (5D-SFED), a unified geometric framework addressing three interconnected hypotheses: (H1) that 3+1D wave-particle duality reflects the projection of a 5-dimensional electromagnetic field onto a 3+1D brane; (H2) that electromagnetic configurations are static structures in a 5D block manifold whose apparent propagation speed $c$ arises from the relational traversal of a lower-dimensional temporal foliation; and (H3) that an extended event stream is a static higher-dimensional worldtube experienced sequentially via cross-sections. Modeling the bulk as a 4+1D warped pseudo-Riemannian manifold ($\epsilon_w = -1$) to avoid two-time ghost instabilities without $\mathrm{Sp}(2,\mathbb{R})$ gauge constraints, we derive seven rigorous results. First, the \emph{Foliation-Induced Speed Theorem} establishes $v_{\mathrm{app}} = u^0 \sec\psi - u^w \tan\psi$ for bulk inclination $\tan\psi = k_w / \|\mathbf{k}_3\|$, proving boost-invariant vacuum propagation at $c = u^0 = dx^0/dt$ holds if and only if observable photons occupy the $k_w = 0$ zero-mode on a conformally Minkowskian brane. Second, the \emph{Projection Duality Theorem} shows classical 5D bulk superposition reproduces double-slit interference and localized detector-coupled energy deposition without a 3D photon position operator, while proving Fock quantization and Born-rule probabilities remain indispensable for $g^{(2)}(0)=0$, discrete $\hbar\omega$ quanta, and Bell nonlocality. Third, the \emph{KK Dispersion Theorem} relates Kaluza--Klein excitations to arrival-time delays and summarizes collider bounds ($m_{\mathrm{KK},1} \gtrsim 23\,\mathrm{TeV}/c^2$, $R_{\mathrm{eff}} \lesssim 8.58 \times 10^{-21}\,\mathrm{m}$). Fourth, we prove that reversing the foliation parameter reverses cross-section ordering without reversing the thermodynamic arrow of time. Fifth, coupling a smooth thick-brane profile $\sigma(w)=\ln\cosh(w/L_w)$ to a finite-energy Page--Wootters clock separates phase decoherence $\Gamma_{\mathrm{PW}}(\omega)$ from dispersion $\Delta c_{\mathrm{eff}}(\omega)/c$, bounding $L_w \lesssim 2.69\times 10^{-28}\,\mathrm{m}$ via LHAASO GRB 221009A alongside Fermi-LAT and MAGIC limits. Sixth, we prove how warped geometry bridges 16 orders of magnitude ($M_{\mathrm{IR}} = e^{-kL}M_{\mathrm{Pl}}$, $kL \approx 36.84$) and unifies 4D gravity, $U(1)$ electromagnetism, and the radion, while identifying three structural gaps for a complete Theory of Everything. Seventh, we close all three gaps by lifting the framework to $\mathcal{M}_4 \times K_7/\mathbb{Z}_2$ ($D=11$, $K_7 = \mathbb{CP}^2 \times S^2 \times S^1$) with Gherghetta--Pomarol bulk fermion localization and $\mathrm{Diff}_{\mathcal{F}}$ Ho\v{r}ava--Lifshitz UV completion ($z=3$ on the 3+1D brane, ${[}G_4{]}_{\mathrm{UV}}=0$).
+We formulate and critically evaluate \emph{5D Static Foliation Electrodynamics} (5D-SFED), a unified geometric framework addressing three interconnected hypotheses: (H1) that 3+1D wave-particle duality reflects the projection of a 5-dimensional electromagnetic field onto a 3+1D brane; (H2) that electromagnetic configurations are static structures in a 5D block manifold whose apparent propagation speed $c$ arises from the relational traversal of a lower-dimensional temporal foliation; and (H3) that an extended event stream is a static higher-dimensional worldtube experienced sequentially via cross-sections. Modeling the bulk as a 4+1D warped pseudo-Riemannian manifold ($\epsilon_w = -1$) to avoid two-time ghost instabilities without $\mathrm{Sp}(2,\mathbb{R})$ gauge constraints, we audit every claim under a five-tier verification ledger (\texttt{formal}, \texttt{derived}, \texttt{assumption}, \texttt{observational}, \texttt{conjecture}), separating Lean~4-proven identities from physical postulates, numerical checks, and astrophysical bounds. First, we prove in Lean~4 exact SI action dimensional consistency (${[}S_5{]} = \mathrm{M}\,\mathrm{L}^2\,\mathrm{T}^{-1}$) and the fixed-$w$ null dispersion product $v_{\mathrm{ph},3}v_{\mathrm{gr},3} = (u^0)^2$, and derive $v_{\mathrm{app}} = u^0 \sec\psi - u^w \tan\psi$ for bulk inclination $\tan\psi = k_w / \|\mathbf{k}_3\|$; under the Page--Wootters relational-clock and zero-mode assumption ($k_w = 0$), boost-invariant vacuum propagation holds at $c = u^0 = dx^0/dt$. Second, we show that classical 5D bulk superposition reproduces double-slit interference on $w = w_b$, while localized detector coupling and no-go arguments~\cite{smith2007photon} imply Fock quantization and Born-rule probabilities remain indispensable for $g^{(2)}(0)=0$, discrete $\hbar\omega$ quanta, and Bell nonlocality. Third, we derive Kaluza--Klein mode dispersion and arrival-time delays (verified to 60-digit precision) alongside electroweak bounds ($m_{\mathrm{KK},1} \gtrsim 23\,\mathrm{TeV}/c^2$, $R_{\mathrm{eff}} \lesssim 8.58 \times 10^{-21}\,\mathrm{m}$). Fourth, we prove in Lean~4 the cross-section area palindrome $A(\lambda) = \pi(R^2-\lambda^2)$ under foliation reversal $\lambda \mapsto -\lambda$, while noting that the thermodynamic arrow of time depends on boundary conditions rather than the sign of $d\lambda$. Fifth, coupling a smooth thick-brane profile $\sigma(w)=\ln\cosh(w/L_w)$ to a finite-energy Page--Wootters clock separates phase decoherence $\Gamma_{\mathrm{PW}}(\omega)$ from dispersion $\Delta c_{\mathrm{eff}}(\omega)/c$, bounding $L_w \lesssim 2.69\times 10^{-28}\,\mathrm{m}$ via LHAASO GRB 221009A alongside Fermi-LAT and MAGIC limits. Sixth, under the Randall--Sundrum warped ansatz ($kL \approx 36.84$), $M_{\mathrm{IR}} = e^{-kL}M_{\mathrm{Pl}} \approx 1.22\,\mathrm{TeV}$ bridges 16 orders of magnitude and 5D Einstein--Hilbert reduction recovers gravity, $U(1)$ electromagnetism, and the radion, while exposing three structural gaps for a complete Theory of Everything. Seventh, we lift the framework to $\mathcal{M}_4 \times K_7/\mathbb{Z}_2$ ($D=11$, $K_7 = \mathbb{CP}^2 \times S^2 \times S^1$) with Gherghetta--Pomarol bulk fermion localization and $\mathrm{Diff}_{\mathcal{F}}$ Ho\v{r}ava--Lifshitz UV scaling (${[}G_4{]}_{\mathrm{UV}}=0$ at $z=3$, $|\Delta c_{\mathrm{eff}}/c| \approx 1.13\times 10^{-60}$), framing full Standard Model completion and IR Lorentz recovery as an open conjecture.
 \end{abstract}
 \vspace{1.2em}
 \end{@twocolumnfalse}
@@ -85,7 +91,7 @@ Let $A_A(X) = (A_\mu(x,w), A_w(x,w))$ be a 5D $U(1)$ gauge potential with field 
   S_5 = \int \frac{d^5 X}{c_0} \sqrt{|g_5|} \left( -\frac{1}{4\mu_5} F_{AB} F^{AB} - A_A J^A_{\mathrm{brane}} \right),
   \label{eq:action}
 \end{equation}
-which carries exact SI dimensions of action $[S_5] = \mathrm{M}\,\mathrm{L}^2\,\mathrm{T}^{-1}$. Varying $S_5$ with respect to $A_B$ yields the covariant 5D Maxwell equations and Bianchi identity:
+which carries exact SI dimensions of action $[S_5] = \mathrm{M}\,\mathrm{L}^2\,\mathrm{T}^{-1}$, formally machine-checked in Lean~4 (\texttt{FoliationVerification.\allowbreak Dimensions.\allowbreak s5Field\_\allowbreak eq\_\allowbreak action}, \texttt{s5Int\_\allowbreak eq\_\allowbreak action}). Varying $S_5$ with respect to $A_B$ yields the covariant 5D Maxwell equations and Bianchi identity:
 \begin{equation}
   \nabla_A F^{AB} = \mu_5 J^B_{\mathrm{brane}}, \qquad \partial_{[A} F_{BC]} = 0.
   \label{eq:maxwell5d}
@@ -112,20 +118,20 @@ where $u^0 \equiv dx^0/dt$ and $u^w \equiv dw/dt$. Following the Page--Wootters 
   \label{fig:foliation}
 \end{figure*}
 
-\section{Theorems and Proofs}
+\section{Formal Results, Propositions, Assumptions, and Conjectures}
 \label{sec:theorems}
 
-\begin{theorem}[Foliation-Induced Speed]
+\begin{theorem}[Foliation-Induced Speed Identities]
 \label{thm:speed}
-Consider a static 5D electromagnetic null plane-wave hypersurface $\mathcal{W} \subset \mathcal{M}_5$ ($\sigma = 0$, $\epsilon_w = -1$) of constant phase $\varphi(X) = k_0 x^0 - \mathbf{k}_3 \cdot \mathbf{x} - k_w w = \mathrm{const}$, satisfying $g_{AB}k^A k^B = k_0^2 - \|\mathbf{k}_3\|^2 - k_w^2 = 0$. Let $\Sigma_t$ traverse $\mathcal{M}_5$ with rest-frame 5-velocity $u^A = (u^0, \mathbf{0}, u^w)$. Then:
+Consider a static 5D electromagnetic null plane-wave hypersurface $\mathcal{W} \subset \mathcal{M}_5$ ($\sigma = 0$, $\epsilon_w = -1$) of constant phase $\varphi(X) = k_0 x^0 - \mathbf{k}_3 \cdot \mathbf{x} - k_w w = \mathrm{const}$, satisfying $g_{AB}k^A k^B = k_0^2 - \|\mathbf{k}_3\|^2 - k_w^2 = 0$. Let $\Sigma_t$ traverse $\mathcal{M}_5$ with rest-frame 5-velocity $u^A = (u^0, \mathbf{0}, u^w)$ ($u^0 > 0$). Defining the bulk inclination angle $\psi \in (-\pi/2, \pi/2)$ via $\tan\psi = k_w / \|\mathbf{k}_3\|$:
 \begin{enumerate}
-  \item \emph{Apparent 3D Speed:} Defining the bulk inclination angle $\psi \in (-\pi/2, \pi/2)$ via $\tan\psi = k_w / \|\mathbf{k}_3\|$, the observed angular frequency $\omega$ and apparent 3D phase speed $v_{\mathrm{app}} = \omega / \|\mathbf{k}_3\|$ along $\mathcal{W} \cap \Sigma_t$ are
+  \item \emph{Apparent 3D Speed:} The observed angular frequency $\omega$ and apparent 3D phase speed $v_{\mathrm{app}} = \omega / \|\mathbf{k}_3\|$ along $\mathcal{W} \cap \Sigma_t$ satisfy
   \begin{equation}
     v_{\mathrm{app}} = u^0 \sec\psi - u^w \tan\psi.
     \label{eq:vapp}
   \end{equation}
-  For a fixed-$w$ brane ($u^w = 0$), the 3D phase and group velocities satisfy $v_{\mathrm{ph},3} = u^0 \sec\psi \ge u^0$, $v_{\mathrm{gr},3} = u^0 \cos\psi \le u^0$, and $v_{\mathrm{ph},3} v_{\mathrm{gr},3} = (u^0)^2$.
-  \item \emph{Lorentz-Invariance Condition:} All 3D inertial observers on the 4D brane worldvolume $\mathcal{B}_4$ traced by $\Sigma_t$ measure an isotropic, boost-invariant vacuum speed $c = u^0$ if and only if (i) the induced 4D metric on $\mathcal{B}_4$ is conformally Minkowskian with constant conformal factor along $\mathbf{x}$, and (ii) observable vacuum photons occupy the $k_w = 0$ ($\psi = 0$) zero-mode. Any $k_w \neq 0$ with $u^w \neq 0$ breaks 3+1D Lorentz invariance at order $\Delta c / c \sim \mathcal{O}((u^w/u^0)\tan\psi)$.
+  For a fixed-$w$ brane ($u^w = 0$), the 3D phase and group velocities satisfy $v_{\mathrm{ph},3} = u^0 \sec\psi \ge u^0$, $v_{\mathrm{gr},3} = u^0 \cos\psi \le u^0$, and the formal identity $v_{\mathrm{ph},3} v_{\mathrm{gr},3} = (u^0)^2$ (machine-checked in Lean~4: \texttt{FoliationVerification.\allowbreak Kinematics.\allowbreak phase\_\allowbreak group\_\allowbreak velocity\_\allowbreak product}).
+  \item \emph{Algebraic Boost-Invariance Condition:} The induced dispersion relation $\omega^2 - (u^0)^2\|\mathbf{k}_3\|^2 = (k_w u^0)^2 - 2 k_w u^w k_0 u^0 + (k_w u^w)^2$ is 3+1D boost-invariant with massless speed $u^0$ on a conformally Minkowskian brane if and only if $k_w = 0$ ($\psi = 0$). Any $k_w \neq 0$ with $u^w \neq 0$ introduces a preferred-frame drift term at order $\Delta c / c \sim \mathcal{O}((u^w/u^0)\tan\psi)$.
 \end{enumerate}
 \end{theorem}
 
@@ -134,157 +140,128 @@ Along the slice trajectory $X^A(t, \mathbf{x}) = (u^0 t, \mathbf{x}, u^w t)$, th
 \begin{equation}
   \varphi(t, \mathbf{x}) = (k_0 u^0 - k_w u^w) t - \mathbf{k}_3 \cdot \mathbf{x}.
 \end{equation}
-Identifying $\varphi(t,\mathbf{x}) = \omega t - \mathbf{k}_3 \cdot \mathbf{x}$ gives $\omega = k_0 u^0 - k_w u^w$. Substituting the 5D null condition $k_0 = \sqrt{\|\mathbf{k}_3\|^2 + k_w^2} = \|\mathbf{k}_3\|\sec\psi$ and $k_w = \|\mathbf{k}_3\|\tan\psi$ yields Eq.~\eqref{eq:vapp}. Setting $u^w = 0$ gives $\omega(\mathbf{k}_3) = u^0 \sqrt{\|\mathbf{k}_3\|^2 + k_w^2}$, whence $v_{\mathrm{ph},3} = \omega / \|\mathbf{k}_3\| = u^0 \sec\psi$ and $\mathbf{v}_{\mathrm{gr},3} = \nabla_{\mathbf{k}_3}\omega = u^0 \mathbf{k}_3 / \sqrt{\|\mathbf{k}_3\|^2 + k_w^2}$, so $\|\mathbf{v}_{\mathrm{gr},3}\| = u^0 \cos\psi$ and $v_{\mathrm{ph},3} v_{\mathrm{gr},3} = (u^0)^2$.
-
-For part (2), the induced dispersion relation
-\begin{equation}
-  \omega^2 - (u^0)^2 \|\mathbf{k}_3\|^2 = (k_w u^0)^2 - 2 k_w u^w k_0 u^0 + (k_w u^w)^2
-\end{equation}
-is invariant under 3+1D Lorentz boosts with massless speed $c = u^0$ if and only if $k_w = 0$. When $k_w \neq 0$ and $u^w \neq 0$, the cross-term $-2 k_w u^w k_0 u^0$ selects a preferred frame associated with the brane drift $u^w$, violating boost invariance.
+Identifying $\varphi(t,\mathbf{x}) = \omega t - \mathbf{k}_3 \cdot \mathbf{x}$ gives $\omega = k_0 u^0 - k_w u^w$. Substituting the 5D null condition $k_0 = \sqrt{\|\mathbf{k}_3\|^2 + k_w^2} = \|\mathbf{k}_3\|\sec\psi$ and $k_w = \|\mathbf{k}_3\|\tan\psi$ yields Eq.~\eqref{eq:vapp}. Setting $u^w = 0$ gives $\omega(\mathbf{k}_3) = u^0 \sqrt{\|\mathbf{k}_3\|^2 + k_w^2}$, whence $v_{\mathrm{ph},3} = \omega / \|\mathbf{k}_3\| = u^0 \sec\psi$ and $\mathbf{v}_{\mathrm{gr},3} = \nabla_{\mathbf{k}_3}\omega = u^0 \mathbf{k}_3 / \sqrt{\|\mathbf{k}_3\|^2 + k_w^2}$, so $\|\mathbf{v}_{\mathrm{gr},3}\| = u^0 \cos\psi$ and $v_{\mathrm{ph},3} v_{\mathrm{gr},3} = (u^0)^2$ (Lean~4). For part (2), $\omega^2 - (u^0)^2 \|\mathbf{k}_3\|^2$ vanishes identically across boosts if and only if $k_w = 0$; otherwise $-2 k_w u^w k_0 u^0$ selects the brane-drift frame.
 \end{proof}
+
+\begin{assumption}[Relational Clock Pace and Photon Zero-Mode]
+\label{assump:speed}
+Following the Page--Wootters relational mechanism~\cite{giovannetti2015quantum}, we identify the measured vacuum speed of light $c = u^0 = dx^0/dt$ as the relational clock-foliation pace along $x^0$, assuming observable vacuum photons occupy the $k_w = 0$ zero-mode on a conformally Minkowskian brane.
+\end{assumption}
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=0.92\textwidth]{figures/fig2_projection.pdf}
-  \caption{Projection wave-particle duality (Theorem~\ref{thm:waveparticle}). (a) An extended 5D mode $A_\mu(x,w)$ passing through slits $S_1, S_2$ on the brane slice $w=w_b$ produces coherent interference $G^{(1)}(\mathbf{x}_d)$, while localized detector support $\hat{\mathbf{j}}_{\mathrm{det}}$ yields discrete clicks. (b) Boundary separating classical 5D projection from phenomena requiring Fock quantization.}
+  \caption{Projection wave-particle duality (Proposition~\ref{prop:waveparticle} and Assumption~\ref{assump:position}; panel~(b) retains the initial working label). (a) An extended 5D mode $A_\mu(x,w)$ passing through slits $S_1, S_2$ on the brane slice $w=w_b$ produces coherent interference $G^{(1)}(\mathbf{x}_d)$, while localized detector support $\hat{\mathbf{j}}_{\mathrm{det}}$ yields discrete clicks. (b) Boundary separating classical 5D projection from phenomena requiring Fock quantization.}
   \label{fig:projection}
 \end{figure*}
 
-\begin{theorem}[Projection Duality]
-\label{thm:waveparticle}
-Let a 5D electromagnetic mode $A_\mu(x,w)$ pass through a 3D double-slit aperture $S_1 \cup S_2$ on $\Sigma_t$ and couple to a localized 3D detector at $(\mathbf{x}_d, w_b)$ via $\hat{H}_{\mathrm{int}} = -\int_{\Sigma_t} d^3x\, \hat{\mathbf{j}}_{\mathrm{det}}(\mathbf{x}) \cdot \hat{\mathbf{A}}(\mathbf{x}, w_b)$. Then:
+\begin{proposition}[Projection Interference and Classical No-Go Boundary]
+\label{prop:waveparticle}
+Let a 5D electromagnetic mode $A_\mu(x,w)$ pass through a 3D double-slit aperture $S_1 \cup S_2$ on $\Sigma_t$ and restrict to $w = w_b$. Then:
 \begin{enumerate}
-  \item \emph{Extended Interference on $\Sigma_t$:} On the slice $w = w_b$, linear superposition yields an observable energy density $\mathcal{E}(\mathbf{x},t) = \frac{1}{2}(\epsilon_0 |\mathbf{E}|^2 + |\mathbf{B}|^2/\mu_0)$ containing the interference cross-term $2\epsilon_0 \mathrm{Re}(\mathbf{E}_1^* \cdot \mathbf{E}_2)$.
-  \item \emph{Localized Detection Without a Photon Position Operator:} By Ref.~\cite{smith2007photon}, a massless $U(1)$ field on $\Sigma_t$ admits no local, Lorentz-covariant 3D position probability density. Discrete detection clicks arise from the localized spatial support of $\hat{\mathbf{j}}_{\mathrm{det}}(\mathbf{x})$ sampling the first-order coherence $G^{(1)}(\mathbf{x}_d, t) \propto \langle \hat{\mathbf{E}}^{(-)}(\mathbf{x}_d,t) \cdot \hat{\mathbf{E}}^{(+)}(\mathbf{x}_d,t)\rangle$.
-  \item \emph{No-Go Boundary for Purely Classical 5D Geometry:} A purely classical deterministic 5D field $A_A(X)$ intersected by $\Sigma_t$ cannot reproduce single-photon anti-bunching ($g^{(2)}(0) = 0$), discrete $\Delta E = \hbar\omega$ energy quanta (without canonical mode quantization or compact periodic boundary conditions~\cite{dolce2012classical}), or Bell-inequality violations across spacelike-separated detectors.
+  \item \emph{Extended Interference on $\Sigma_t$:} By linearity of $\Box_5 A^B = 0$ away from sources, restricting $A_\mu = A_\mu^{(1)} + A_\mu^{(2)}$ to $w = w_b$ yields an energy density $\mathcal{E}(\mathbf{x},t) = \frac{1}{2}(\epsilon_0 |\mathbf{E}|^2 + |\mathbf{B}|^2/\mu_0)$ containing the interference cross-term $2\epsilon_0 \mathrm{Re}(\mathbf{E}_1^* \cdot \mathbf{E}_2)$ (verified numerically in \texttt{verify\_5d\_sfed.py}).
+  \item \emph{No-Go Boundary for Classical 5D Fields:} Any deterministic classical field $A_A(X)$ satisfies the Cauchy--Schwarz bound $g^{(2)}(0) = \langle I^2\rangle / \langle I\rangle^2 \ge 1$ and local factorizability, so purely classical 5D geometry cannot reproduce single-photon anti-bunching ($g^{(2)}(0)=0$), discrete $\Delta E = \hbar\omega$ quanta (without canonical mode quantization or compact periodic boundary conditions~\cite{dolce2012classical}), or Bell-inequality violations.
 \end{enumerate}
-\end{theorem}
-
-\begin{proof}
-(1) By linearity of $\Box_5 A^B = 0$ away from sources, $A_\mu(x,w) = A_\mu^{(1)}(x,w) + A_\mu^{(2)}(x,w)$. Restricting to $w = w_b$ gives $\mathbf{E} = \mathbf{E}_1 + \mathbf{E}_2$, so $|\mathbf{E}|^2 = |\mathbf{E}_1|^2 + |\mathbf{E}_2|^2 + 2\mathrm{Re}(\mathbf{E}_1^* \cdot \mathbf{E}_2)$.
-
-(2) As proved in Ref.~\cite{smith2007photon}, helicity transversality ($\mathbf{k}\cdot\mathbf{E}=0$) and the non-local energy-normalization kernel forbid a commuting 3D photon position operator $\hat{\mathbf{x}}_\gamma$. In first-order perturbation theory, $\hat{H}_{\mathrm{int}}$ yields a transition rate at $\mathbf{x}_d$ proportional to $\int d^3x\, d^3x'\, \mathbf{j}_{\mathrm{det}}(\mathbf{x})\cdot\mathbf{j}_{\mathrm{det}}(\mathbf{x}')\,G^{(1)}(\mathbf{x},\mathbf{x}';t)$, localized by the detector's atomic support (Fig.~\ref{fig:projection}).
-
-(3) Any classical deterministic field satisfies the Cauchy--Schwarz inequality $g^{(2)}(0) = \langle I^2 \rangle / \langle I \rangle^2 \ge 1$, violating the single-photon Fock bound $g^{(2)}(0) = 0 < 1$. Likewise, classical field projections satisfy local hidden-variable factorizability and cannot violate Bell--CHSH inequalities. Thus Fock quantization and the Born rule remain indispensable alongside 5D geometry.
-\end{proof}
-
-\begin{theorem}[KK Dispersion]
-\label{thm:dispersion}
-Suppose $w$ is compactified on $S^1/\mathbb{Z}_2$ of radius $R$~\cite{jaeckel2014hidden} or warped on $[0,\pi r_c]$ with $\sigma(w) = k_{\mathrm{RS}}|w|$~\cite{davoudiasl2000bulk}. Expanding $A_\mu(x,w) = \sum_{n=0}^{\infty} \psi_n(w) A_\mu^{(n)}(x)$ yields:
-\begin{enumerate}
-  \item \emph{KK Dispersion Relation:} Eigenmodes satisfying $-\partial_w(e^{-2\sigma(w)}\partial_w\psi_n) = m_n^2 \psi_n$ (in $\hbar=c=1$ units for the eigenvalue) obey the 4D dispersion relation
-  \begin{equation}
-    \omega_n^2(\mathbf{k}_3) = c^2 \|\mathbf{k}_3\|^2 + \frac{m_n^2 c^4}{\hbar^2} = c^2 \left(\|\mathbf{k}_3\|^2 + k_{w,n}^2\right),
-    \label{eq:kk_disp}
-  \end{equation}
-  where $k_{w,n} = m_n c / \hbar$ ($k_{w,n} = n/R$ for flat $S^1$).
-  \item \emph{Energy-Dependent Group-Velocity Delay:} For $m_n > 0$ and photon energy $E = \hbar\omega_n \gg m_n c^2$, the 3D group velocity is $v_{\mathrm{gr},n}(E) = c\sqrt{1 - m_n^2 c^4/E^2}$, inducing an arrival-time delay over astrophysical distance $D$ between energies $E_1 < E_2$:
-  \begin{equation}
-    \Delta t = \frac{D}{c}\frac{m_n^2 c^4}{2}\left(\frac{1}{E_1^2} - \frac{1}{E_2^2}\right) + \mathcal{O}\!\left(\frac{m_n^4 c^8}{E_1^4}\right).
-    \label{eq:delay}
-  \end{equation}
-\end{enumerate}
-\end{theorem}
-
-\begin{proof}
-Substituting $A_\mu(x,w) = \sum_n \psi_n(w) A_\mu^{(n)}(x)$ into $\partial_A(\sqrt{|g_5|} g^{AC} g^{BD} F_{CD}) = 0$ with $g_{AB} = \mathrm{diag}(e^{-2\sigma}\eta_{\mu\nu}, -1)$ and $\sqrt{|g_5|} = e^{-4\sigma}$ (so that $\sqrt{|g_5|} g^{\alpha\gamma} g^{\beta\delta} = \eta^{\alpha\gamma}\eta^{\beta\delta}$) gives, in 4D Lorenz gauge $\partial^\mu A_\mu^{(n)} = 0$,
-\begin{multline}
-  \eta^{\alpha\beta}\partial_\alpha\partial_\beta A_\mu^{(n)}(x)\,\psi_n(w) \\
-  - A_\mu^{(n)}(x)\,\partial_w\!\left(e^{-2\sigma(w)}\partial_w\psi_n(w)\right) = 0.
-\end{multline}
-Separating variables with eigenvalue $m_n^2$ yields $(\Box_4 + m_n^2 c^2/\hbar^2)A_\mu^{(n)} = 0$, whose Fourier transform gives Eq.~\eqref{eq:kk_disp}. Differentiating $E = \hbar\omega_n$ with respect to $p = \hbar\|\mathbf{k}_3\|$ gives $v_{\mathrm{gr},n} = c^2 p/E = c\sqrt{1 - m_n^2 c^4/E^2}$. Expanding $t(E) = D/v_{\mathrm{gr},n}(E)$ to leading order in $(m_n c^2/E)^2 \ll 1$ yields Eq.~\eqref{eq:delay}.
-\end{proof}
-
-\begin{proposition}[Cross-Section Reversal]
-\label{prop:reversal}
-Let $\mathcal{L} \subset \mathcal{M}_5$ be a static 4D worldtube parameterized by $\tau \in [\tau_i, \tau_f]$, and let $\Sigma_\lambda = \{X \in \mathcal{M}_5 \mid x^0 = c_0 \lambda\}$. Reversing the foliation orientation ($\lambda \mapsto -\lambda$) maps the ordered cross-section sequence $\{\mathcal{L} \cap \Sigma_\lambda\}$ to its exact reverse $\{\mathcal{L} \cap \Sigma_{-\lambda}\}$. However, the thermodynamic arrow of time ($dS/d\tau > 0$) and memory formation are invariant properties of boundary conditions and correlations on $\mathcal{L}$, not of the sign of $d\lambda$.
 \end{proposition}
 
-\begin{proof}
-For any geometric cross-section functional $A(\lambda) = \mathrm{Area}(\mathcal{L} \cap \Sigma_\lambda)$, replacing $\lambda \mapsto -\lambda$ reverses the indexing order from $\lambda_1 < \lambda_2$ to $-\lambda_2 < -\lambda_1$. In the Page--Wootters formalism~\cite{giovannetti2015quantum,diaz2025parallel}, entropy $S(\tau) = -\mathrm{Tr}[\rho_S(\tau)\ln\rho_S(\tau)]$ is determined by the conditionalized state $\rho_S(\tau) = \mathrm{Tr}_C[(|\tau\rangle\langle\tau|\otimes\mathbb{I}_S)|\Psi\rangle\rangle\langle\langle\Psi|]/p(\tau)$. Re-indexing $\lambda \mapsto -\lambda$ merely relabels the sequence in reverse; internal physical memories at $\tau$ remain correlated with lower-entropy states at $\tau' < \tau$ unless the global boundary conditions on $\mathcal{L}$ are inverted.
-\end{proof}
+\begin{assumption}[Quantum Detector Coupling and Photon Localization]
+\label{assump:position}
+By Ref.~\cite{smith2007photon}, a massless 3+1D $U(1)$ photon admits no local, Lorentz-covariant position operator or position density. We model discrete clicks via localized detector support $\hat{H}_{\mathrm{int}} = -\int_{\Sigma_t} d^3x\, \hat{\mathbf{j}}_{\mathrm{det}}(\mathbf{x}) \cdot \hat{\mathbf{A}}(\mathbf{x}, w_b)$ sampling $G^{(1)}(\mathbf{x}_d, t)$, retaining Fock quantization and the Born rule as indispensable quantum postulates.
+\end{assumption}
 
-\begin{theorem}[Thick-Brane Dispersion]
-\label{thm:thick_brane}
-Consider a smooth thick-brane warp profile $\sigma(w) = \ln\cosh(w/L_w)$ (so $e^{-2\sigma(w)} = \mathrm{sech}^2(w/L_w)$, approaching $w^2/(2L_w^2)$ for $|w| \ll L_w$ and matching the Randall--Sundrum thin-brane profile $\sigma_{\mathrm{RS}}(w) = k|w|$~\cite{randall1999large,davoudiasl2000bulk} asymptotically for $|w| \gg L_w$ with $k = 1/L_w$). Couple the bulk field to a physical Page--Wootters clock $C$ with finite energy spread $\Delta E_C$ and resolution $\delta t_C \sim \hbar/\Delta E_C$~\cite{giovannetti2015quantum,foti2021time}. Then:
+\begin{proposition}[Kaluza--Klein Mode Dispersion]
+\label{prop:dispersion}
+Suppose $w$ is compactified on $S^1/\mathbb{Z}_2$ of radius $R$~\cite{jaeckel2014hidden} or warped on $[0,\pi r_c]$ with $\sigma(w) = k_{\mathrm{RS}}|w|$~\cite{davoudiasl2000bulk}. Expanding $A_\mu(x,w) = \sum_{n=0}^{\infty} \psi_n(w) A_\mu^{(n)}(x)$ with $-\partial_w(e^{-2\sigma(w)}\partial_w\psi_n) = m_n^2 \psi_n$ yields the 4D dispersion relation $\omega_n^2(\mathbf{k}_3) = c^2 \|\mathbf{k}_3\|^2 + m_n^2 c^4 / \hbar^2$. For $m_n > 0$ and $E = \hbar\omega_n \gg m_n c^2$, the 3D group velocity $v_{\mathrm{gr},n}(E) = c\sqrt{1 - m_n^2 c^4/E^2}$ induces an arrival-time delay over distance $D$ between energies $E_1 < E_2$:
+\begin{equation}
+  \Delta t = \frac{D}{c}\frac{m_n^2 c^4}{2}\left(\frac{1}{E_1^2} - \frac{1}{E_2^2}\right) + \mathcal{O}\!\left(\frac{m_n^4 c^8}{E_1^4}\right),
+  \label{eq:delay}
+\end{equation}
+verified to $< 10^{-20}$ relative error at 60-digit precision (\texttt{verify\_5d\_sfed.py}).
+\end{proposition}
+
+\begin{observation}[Electroweak Bulk KK Mass Bound]
+\label{obs:kk}
+Electroweak precision observables of warped bulk gauge fields~\cite{davoudiasl2000bulk} constrain the lowest KK gauge mass to $m_{\mathrm{KK},1} \gtrsim 23\,\mathrm{TeV}/c^2$, implying an effective compactification scale $R_{\mathrm{eff}} \lesssim 8.58\times 10^{-21}\,\mathrm{m}$.
+\end{observation}
+
+\begin{proposition}[Cross-Section Palindrome Reversal]
+\label{prop:reversal}
+For a 3D sphere of radius $R$ sliced by a plane at parameter $\lambda$ with cross-section area $A(\lambda) = \pi(R^2 - \lambda^2)$, reversing the foliation orientation ($\lambda \mapsto -\lambda$) maps any sampled cross-section sequence $\{A(\lambda_i)\}$ to its exact palindrome reverse $\{A(-\lambda_i)\}$ (machine-checked in Lean~4: \texttt{FoliationVerification.\allowbreak CrossSection.\allowbreak sphereArea\_\allowbreak palindrome}), reversing the kinematic ordering of $\{\mathcal{L} \cap \Sigma_\lambda\}$ for a static worldtube $\mathcal{L} \subset \mathcal{M}_5$.
+\end{proposition}
+
+\begin{assumption}[Thermodynamic Arrow Boundary Condition]
+\label{assump:arrow}
+Within the Page--Wootters formalism~\cite{giovannetti2015quantum,diaz2025parallel}, entropy $S(\tau) = -\mathrm{Tr}[\rho_S(\tau)\ln\rho_S(\tau)]$ and memory correlations are governed by global boundary conditions on $\mathcal{L}$ rather than the sign of the foliation parameter $d\lambda$; hence reversing $\lambda \mapsto -\lambda$ does not invert $dS/d\tau > 0$.
+\end{assumption}
+
+\begin{proposition}[Thick-Brane Dispersion and Page--Wootters Decoherence]
+\label{prop:thick_brane}
+Consider a smooth thick-brane warp profile $\sigma(w) = \ln\cosh(w/L_w)$ (matching $\sigma_{\mathrm{RS}}(w)=k|w|$ asymptotically with $k=1/L_w$) coupled to a finite-energy Page--Wootters clock $C$ with resolution $\delta t_C \sim \hbar/\Delta E_C$~\cite{giovannetti2015quantum,foti2021time}:
 \begin{enumerate}
-  \item \emph{Clock-Induced Phase Decoherence:} Coarse-graining over accumulated clock jitter $\sigma_t^2(t) = \delta t_C^2 (t/\tau_0)$ (with step scale $\tau_0$) suppresses off-diagonal frequency coherences as $e^{-\Gamma_{\mathrm{PW}}(\omega) t}$, where
-  \begin{equation}
-    \Gamma_{\mathrm{PW}}(\omega) = \frac{1}{2}\omega^2\frac{\delta t_C^2}{\tau_0} = \frac{E_\gamma^2}{2\tau_0 (\Delta E_C)^2},
-    \label{eq:gamma_pw}
-  \end{equation}
-  attenuating fringe visibility $\mathcal{V}(D) = \mathcal{V}_0 e^{-\Gamma_{\mathrm{PW}}(\omega)D/c}$ without shifting arrival times.
-  \item \emph{Warp-Induced Transverse Dispersion:} While the $m_0 = 0$ zero-mode has $\Delta c_{\mathrm{eff}} = 0$, higher-derivative thick-brane curvature operators at scale $E_{\mathrm{QG},n} \sim \hbar c/L_w$ induce a group-velocity shift ($n \in \{1,2\}$, $\xi_n = \pm 1$):
+  \item \emph{Clock-Induced Phase Decoherence:} Coarse-graining over accumulated Gaussian clock jitter $\sigma_t^2(t) = \delta t_C^2 (t/\tau_0)$ attenuates off-diagonal frequency coherences as $e^{-\Gamma_{\mathrm{PW}}(\omega) t}$ with $\Gamma_{\mathrm{PW}}(\omega) = \frac{1}{2}\omega^2\delta t_C^2/\tau_0 = E_\gamma^2/[2\tau_0 (\Delta E_C)^2] > 0$ without shifting arrival times.
+  \item \emph{Warp-Induced Transverse Dispersion:} Higher-derivative curvature operators at scale $E_{\mathrm{QG},n} \sim \hbar c/L_w$ in $\omega^2 = c^2 k^2[1 - \xi_n (E/E_{\mathrm{QG},n})^n]$ ($n \in \{1,2\}$, $\xi_n = \pm 1$) induce a group-velocity shift
   \begin{equation}
     \frac{\Delta c_{\mathrm{eff}}(\omega)}{c} \simeq -\frac{n+1}{2}\xi_n\left(\frac{\hbar\omega}{E_{\mathrm{QG},n}}\right)^n,
     \label{eq:dc_eff}
   \end{equation}
-  where $\Delta c_{\mathrm{eff}} \equiv v_{\mathrm{gr}}(\omega) - c$, producing arrival-time delay $\Delta t = -\frac{D}{c}\frac{\Delta c_{\mathrm{eff}}}{c}$ without destroying single-mode phase coherence.
+  producing arrival-time delay $\Delta t = -(D/c)(\Delta c_{\mathrm{eff}}/c)$ without destroying single-mode phase coherence.
 \end{enumerate}
-\end{theorem}
+\end{proposition}
 
-\begin{proof}
-For $\sigma(w)=\ln\cosh(w/L_w)$, Taylor expansion gives $\sigma(w) = w^2/(2L_w^2) + \mathcal{O}(w^4/L_w^4)$ near $w=0$, while $\ln\cosh(w/L_w) = |w|/L_w - \ln 2 + \mathcal{O}(e^{-2|w|/L_w})$ for $|w| \gg L_w$. Averaging $e^{-i\omega t'}$ over a Gaussian clock pointer distribution of width $\sigma_t(t) = \delta t_C \sqrt{t/\tau_0}$ yields $\langle e^{-i\omega t'}\rangle = e^{-i\omega t}\exp(-\frac{1}{2}\omega^2 \delta t_C^2 t/\tau_0) = e^{-i\omega t}e^{-\Gamma_{\mathrm{PW}}(\omega)t}$. For the modified dispersion $\omega^2 = c^2 k^2[1 - \xi_n (E/E_{\mathrm{QG},n})^n]$ with $E=\hbar\omega$, implicit differentiation gives $v_{\mathrm{gr}} = d\omega/dk \simeq c[1 - \frac{n+1}{2}\xi_n(E/E_{\mathrm{QG},n})^n]$, yielding Eq.~\eqref{eq:dc_eff}.
-\end{proof}
+\begin{observation}[Astrophysical GRB Lorentz-Invariance Bounds]
+\label{obs:grb}
+LHAASO GRB 221009A~\cite{cao2024stringent} ($E_{\mathrm{QG},1} > 10\,E_{\mathrm{Pl}}$, $E_{\mathrm{QG},2} > 6\times 10^{-8}\,E_{\mathrm{Pl}}$), Fermi-LAT GRB 090510~\cite{vasileiou2013constraints} ($E_{\mathrm{QG},1} > 7.6\,E_{\mathrm{Pl}}$), and MAGIC GRB 190114C~\cite{acciari2020bounds} ($E_{\mathrm{QG},1} > 5.8\times 10^{18}\,\mathrm{GeV}$, $E_{\mathrm{QG},2} > 6.3\times 10^{10}\,\mathrm{GeV}$) restrict quadratic thick-brane dispersion to $L_w \lesssim 2.69\times 10^{-28}\,\mathrm{m}$ (\texttt{verify\_5d\_sfed.py}).
+\end{observation}
 
-\begin{theorem}[Warped Hierarchy]
-\label{thm:hierarchy}
-\begin{enumerate}
-  \item \emph{Warped Scale-Hierarchy:} In a two-brane warped 5D geometry on $S^1/\mathbb{Z}_2$ with $w \in [0,L]$ and $\sigma(w)=k|w|$~\cite{randall1999large,choudhury2007generalization}, a Higgs/matter field $\Phi_{\mathrm{IR}}$ localized on the IR brane ($w=L$) with 5D scale $v_5 \sim M_{\mathrm{Pl}}$ acquires a canonically normalized 4D mass scale
-  \begin{equation}
-    M_{\mathrm{IR}} = e^{-kL} M_{\mathrm{Pl}}.
-    \label{eq:hierarchy}
-  \end{equation}
-  With $kL = 16\ln 10 \approx 36.84$, the warp factor $e^{-kL} = 10^{-16}$ bridges 16 orders of magnitude in energy and size from $M_{\mathrm{Pl}} = 1.22\times 10^{19}\,\mathrm{GeV}$ ($\ell_{\mathrm{Pl}} = 1.62\times 10^{-35}\,\mathrm{m}$) to $M_{\mathrm{IR}} \approx 1.22\,\mathrm{TeV}$ ($\ell_{\mathrm{IR}} \approx 1.62\times 10^{-19}\,\mathrm{m}$).
-  \item \emph{5D Einstein--Hilbert Reduction:} Under the Kaluza--Klein metric ansatz $g_{\mu\nu}^{(5)} = g_{\mu\nu} - \phi^2\kappa^2 A_\mu A_\nu$, $g_{\mu 4} = -\phi^2\kappa A_\mu$, $g_{44} = -\phi^2$ ($\partial_w = 0$), the 5D Einstein--Hilbert action reduces to 4D Einstein--Maxwell--dilaton theory~\cite{overduin1997kaluza}, unifying gravity, $U(1)$ electromagnetism, and the radion $\phi$.
-  \item \emph{No-Go Scope on a Complete TOE:} 5D-SFED is not a complete Theory of Everything: (i) a 1D internal manifold has isometry at most $U(1)$ and cannot generate $\mathrm{SU}(3)_c \times \mathrm{SU}(2)_L \times \mathrm{U}(1)_Y$ (requiring $D \ge 10\text{--}11$); (ii) pure 5D Dirac fermions are vector-like without orbifold/flux projections; and (iii) 5D Einstein--Hilbert gravity is perturbatively non-renormalizable.
-\end{enumerate}
-\end{theorem}
+\begin{assumption}[Warped Scale-Hierarchy Ansatz and 5D Structural Scope]
+\label{assump:hierarchy}
+Under the Randall--Sundrum two-brane ansatz $\sigma(w) = k|w|$ on $S^1/\mathbb{Z}_2$ ($w \in [0, L]$)~\cite{randall1999large,choudhury2007generalization}, an IR-localized Higgs field with 5D scale $v_5 \sim M_{\mathrm{Pl}}$ acquires 4D scale $M_{\mathrm{IR}} = e^{-kL} M_{\mathrm{Pl}}$, evaluating at $kL = 16\ln 10 \approx 36.84$ to $M_{\mathrm{IR}} \approx 1.22\,\mathrm{TeV}$ ($\ell_{\mathrm{IR}} \approx 1.62\times 10^{-19}\,\mathrm{m}$), while Kaluza--Klein reduction of 5D Einstein--Hilbert gravity yields 4D Einstein--Maxwell--dilaton theory~\cite{overduin1997kaluza}. However, pure 5D-SFED is not a complete Theory of Everything: (i) a 1D internal manifold has isometry at most $U(1)$ and cannot generate $\mathrm{SU}(3)_c \times \mathrm{SU}(2)_L \times \mathrm{U}(1)_Y$ (requiring $D \ge 10\text{--}11$); (ii) 5D Dirac fermions are vector-like without orbifold/flux projections; and (iii) 5D Einstein--Hilbert gravity is perturbatively non-renormalizable.
+\end{assumption}
 
-\begin{proof}
-On the IR brane at $w=L$, $g_{\mathrm{ind},\mu\nu} = e^{-2kL}\eta_{\mu\nu}$ with $\sqrt{-g_{\mathrm{ind}}} = e^{-4kL}$. The brane action $\int d^4x\, e^{-4kL}[e^{2kL}\eta^{\mu\nu}D_\mu\Phi_{\mathrm{IR}}^\dagger D_\nu\Phi_{\mathrm{IR}} - \lambda(|\Phi_{\mathrm{IR}}|^2 - v_5^2)^2]$ becomes canonically normalized upon setting $\Phi \equiv e^{-kL}\Phi_{\mathrm{IR}}$, rescaling the VEV to $v_4 = e^{-kL}v_5$ and yielding Eq.~\eqref{eq:hierarchy}. The 5D Einstein--Hilbert reduction follows from the standard Kaluza--Klein Ricci scalar decomposition~\cite{overduin1997kaluza}.
-\end{proof}
+\begin{assumption}[11D $\mathcal{M}_4 \times K_7/\mathbb{Z}_2$ Lift and Bulk Fermion Ansatz]
+\label{assump:unification}
+To address the structural gaps in Assumption~\ref{assump:hierarchy}, we lift 5D-SFED to $\mathcal{M}_{11} = \mathcal{M}_4 \times K_7 / \mathbb{Z}_2$ with $K_7 = \mathbb{CP}^2 \times S^2 \times S^1$~\cite{duff1994kaluza} ($\mathrm{Isom}(K_7) = \mathrm{SU}(3)\times\mathrm{SO}(3)\times\mathrm{U}(1)$ furnishing 12 Killing gauge bosons) and Gherghetta--Pomarol bulk fermion localization~\cite{gherghetta2000bulk}, yielding Yukawa mass ratios $m_f/M_{\mathrm{IR}} \propto e^{-(c_L + c_R - 1)kL}$ ($3.98\times 10^{-7}$ at $c_L=c_R=0.7$, $kL=36.84$). Promoting $\Sigma_t$ to the privileged foliation of non-projectable Ho\v{r}ava--Lifshitz gravity~\cite{wang2017gravity,blas2010consistent,barvinsky2016renormalization} with anisotropic scaling $t \to b^{-z}t$, $\mathbf{x} \to b^{-1}\mathbf{x}$ gives $[G_D]_{\mathrm{UV}} = z - d_{\mathrm{space}}$ ($[G_4]_{\mathrm{UV}} = 0$ at $z=3$ on the 3+1D brane; $z=10$ in 11D) and UV dispersion $\omega^2 = c^2 k^2[1 + \alpha(k/M_{\mathrm{UV}})^{2z-2}]$, yielding $|\Delta c_{\mathrm{eff}}/c|_{z=3} \simeq \frac{5}{2}|\alpha|(E/E_{\mathrm{UV}})^4 \approx 1.13\times 10^{-60} \ll 2.80\times 10^{-16}$ at $E=10\,\mathrm{TeV}$ ($E_{\mathrm{UV}} \sim M_{\mathrm{Pl}}$), compatible with LHAASO~\cite{cao2024stringent}.
+\end{assumption}
 
-\begin{theorem}[11D Unification]
-\label{thm:unification}
-The three structural TOE gaps identified in Theorem~\ref{thm:hierarchy} are closed by lifting 5D-SFED to an 11D warped orbifold $\mathcal{M}_{11} = \mathcal{M}_4 \times K_7 / \mathbb{Z}_2$ equipped with the privileged foliation $\Sigma_t$ of consistent Ho\v{r}ava--Lifshitz gravity:
-\begin{enumerate}
-  \item \emph{Standard Model Gauge Group ($D = 11$):} Upgrading $w$ to $K_7 = \mathbb{CP}^2 \times S^2 \times S^1$~\cite{duff1994kaluza} ($\dim K_7 = 4+2+1 = 7$) yields the isometry group
-  \begin{equation}
-  \begin{aligned}
-    \mathrm{Isom}(K_7) &= \mathrm{SU}(3)\times\mathrm{SO}(3)\times\mathrm{U}(1) \\
-    &\supset \mathrm{SU}(3)_C\times\mathrm{SU}(2)_L\times\mathrm{U}(1)_Y,
-  \end{aligned}
-  \end{equation}
-  with $8+3+1=12$ Killing vectors $K_m^a(y)$. The 11D metric ansatz $g_{\mu m}(x,y) = -\sum_{a=1}^{12} A_\mu^a(x) K_m^a(y)$ generates all 12 Standard Model gauge bosons as Killing-vector tilts intersected by $\Sigma_t$.
-  \item \emph{Chiral Fermions and Yukawa Hierarchy:} A $\mathbb{Z}_2$ orbifold projection along $w \in [0,L]$ assigns opposite parities to $\psi_L, \psi_R$, eliminating mirror zero-modes at $w=0,L$. With bulk mass parameters $c_L, c_R$~\cite{gherghetta2000bulk}, overlap with an IR-localized Higgs yields
-  \begin{equation}
-    \frac{m_f}{M_{\mathrm{IR}}} \propto e^{-(c_L + c_R - 1)kL},
-  \end{equation}
-  spanning $m_e / M_{\mathrm{IR}} \sim 3.98\times 10^{-7}$ for $c_L=c_R=0.7$ at $kL=36.84$.
-  \item \emph{UV Renormalizability ($\mathrm{Diff}_{\mathcal{F}}$):} Promoting $\Sigma_t$ to the privileged foliation of consistent non-projectable Ho\v{r}ava--Lifshitz gravity~\cite{wang2017gravity,blas2010consistent,barvinsky2016renormalization} with anisotropic UV scaling $t \to b^{-z}t$, $\mathbf{x} \to b^{-1}\mathbf{x}$ gives $[G_D]_{\mathrm{UV}} = z - d_{\mathrm{space}}$. On the 3+1D IR brane ($d_{\mathrm{space}}=3$), $z=3$ achieves $[G_4]_{\mathrm{UV}} = 0$ (power-counting renormalizable; in 11D, $z=10$ is power-counting renormalizable while $z=5$ is effective up to the $K_7$ scale). In the IR, $c = u^0$ is recovered, while UV dispersion obeys
-  \begin{equation}
-    \omega^2 = c^2 k^2\left[1 + \alpha\left(\frac{k}{M_{\mathrm{UV}}}\right)^{2z-2}\right],
-  \end{equation}
-  giving $|\Delta c_{\mathrm{eff}}/c|_{z=3} \simeq \frac{5}{2}|\alpha|(E/E_{\mathrm{UV}})^4 \approx 1.13\times 10^{-60} \ll 2.80\times 10^{-16}$ at $E=10\,\mathrm{TeV}$ ($E_{\mathrm{UV}}\sim M_{\mathrm{Pl}}$), well within LHAASO bounds~\cite{cao2024stringent}.
-\end{enumerate}
-\end{theorem}
+\begin{conjecture}[11D Foliation-Preserving TOE Completion and IR Recovery]
+\label{conj:unification}
+We conjecture that 11D foliation-preserving unification dynamically generates the full Standard Model chiral spectrum and UV-complete IR gravity without fine-tuning. As shown in the companion 11D RG audit~\cite{barvinsky2022beta,blas2010comment}, IR Lorentz recovery $c \to u^0$ is refuted in 1-loop projectable Ho\v{r}ava--Lifshitz gravity and remains an open conditional conjecture in the non-projectable theory.
+\end{conjecture}
 
-\begin{proof}
-(1) Since $\dim(\mathbb{CP}^2)+\dim(S^2)+\dim(S^1)=7$, $\dim(\mathcal{M}_4\times K_7)=11$, and the Killing algebra $[K^a,K^b]=f^{abc}K^c$ induces the Yang--Mills field strength $F_{\mu\nu}^a$ upon 11D Ricci-scalar reduction~\cite{duff1994kaluza}. (2) Under $w\mapsto -w$, $\gamma^5\partial_w$ flips sign, forcing opposite $\mathbb{Z}_2$ parities on $\psi_L,\psi_R$; integrating $\int_0^L dw\sqrt{-g}\,H\bar{\Psi}_L\Psi_R$ against $H\propto\delta(w-L)$ yields $m_f/M_{\mathrm{IR}}\propto e^{-(c_L+c_R-1)kL}$~\cite{gherghetta2000bulk}. (3) Under $t\to b^{-z}t$, $\mathbf{x}\to b^{-1}\mathbf{x}$, $\frac{1}{G_D}\int dt\,d^{d_{\mathrm{space}}}x\,K_{ij}K^{ij}$ scales as $-(z+d_{\mathrm{space}})+2z - [G_D]_{\mathrm{UV}}=0$, fixing $[G_D]_{\mathrm{UV}} = z - d_{\mathrm{space}}$. Differentiating $\omega(k)$ at $z=3$ yields $v_{\mathrm{gr}}/c - 1 \simeq \frac{5}{2}\alpha(E/E_{\mathrm{UV}})^4$.
-\end{proof}
-
-\section{Observational Bounds and Testable Predictions}
+\section{Observational Bounds and Verification Status}
 \label{sec:bounds}
 
-Theorems~\ref{thm:dispersion}, \ref{thm:thick_brane}, and~\ref{thm:hierarchy} connect 5D-SFED directly to collider, precision laboratory, and gamma-ray burst (GRB) observations, summarized in Table~\ref{tab:bounds} and visualized in Fig.~\ref{fig:bounds_hierarchy}.
+Propositions~\ref{prop:dispersion}--\ref{prop:thick_brane}, Observational Bounds~\ref{obs:kk}--\ref{obs:grb}, and Assumptions~\ref{assump:hierarchy}--\ref{assump:unification} connect 5D-SFED directly to collider, laboratory, and gamma-ray burst (GRB) observations, summarized in Table~\ref{tab:bounds} and Fig.~\ref{fig:bounds_hierarchy}. The complete five-tier verification ledger matching \texttt{claim\_ledger.py} is given in Table~\ref{tab:verification_status}.
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=0.92\textwidth]{figures/fig3_bounds_hierarchy.pdf}
-  \caption{(a) Upper bounds on fractional speed-of-light dispersion $|\Delta c_{\mathrm{eff}}/c|$ from MAGIC GRB 190114C, LHAASO GRB 221009A, and Fermi-LAT GRB 090510 compared against the strongly suppressed Ho\v{r}ava--Lifshitz $z=3$ prediction ($1.13\times 10^{-60}$) and an excluded thick-brane benchmark. (b) Warped exponential scale hierarchy $M_{\mathrm{IR}}/M_{\mathrm{Pl}} = e^{-kL}$ bridging 16 orders of magnitude at $kL = 36.84$.}
+  \caption{(a) Upper bounds on fractional speed-of-light dispersion $|\Delta c_{\mathrm{eff}}/c|$ from MAGIC GRB 190114C, LHAASO GRB 221009A, and Fermi-LAT GRB 090510 compared against the strongly suppressed Ho\v{r}ava--Lifshitz $z=3$ scaling benchmark ($1.13\times 10^{-60}$) and an excluded thick-brane benchmark. (b) Warped exponential scale hierarchy $M_{\mathrm{IR}}/M_{\mathrm{Pl}} = e^{-kL}$ bridging 16 orders of magnitude at $kL = 36.84$.}
   \label{fig:bounds_hierarchy}
 \end{figure*}
+
+\begin{table*}[t]
+  \centering
+  \caption{Verification status ledger for 5D-SFED claims. Formal Lean~4 theorems are hosted in \href{https://github.com/mujakayadan/foliation-light-unification/tree/main/lean}{\texttt{lean/}} of \href{https://github.com/mujakayadan/foliation-light-unification}{\texttt{mujakayadan/foliation-light-unification}}.}
+  \label{tab:verification_status}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.22}
+  \begin{tabular}{@{}p{0.40\textwidth}lp{0.44\textwidth}@{}}
+    \hline\hline
+    Claim / Result & Status & Provenance \\
+    \hline
+    5D Maxwell \& interaction SI action dimensions (Sec.~\ref{sec:formulation}) & \texttt{Formal} & \texttt{Dimensions.\allowbreak s5Field\_\allowbreak eq\_\allowbreak action}, \texttt{s5Int\_\allowbreak eq\_\allowbreak action} \\
+    Fixed-$w$ null product $v_{\mathrm{ph},3} v_{\mathrm{gr},3} = (u^0)^2$ (Thm.~\ref{thm:speed}) & \texttt{Formal} & \texttt{Kinematics.\allowbreak phase\_\allowbreak group\_\allowbreak velocity\_\allowbreak product} \\
+    Sphere cross-section palindrome $A(\lambda) = \pi(R^2-\lambda^2)$ (Prop.~\ref{prop:reversal}) & \texttt{Formal} & \texttt{CrossSection.\allowbreak sphereArea\_\allowbreak palindrome} \\
+    Tilted speed, slice interference, 60-digit KK delay, $L_w$ & \texttt{Derived} & \texttt{verify\_5d\_sfed.py} \\
+    $M_{\mathrm{IR}}$, GP Yukawa ratio, $[G_4]_{\mathrm{UV}}=0$, $z=3$ UV dispersion & \texttt{Derived} & \texttt{verify\_5d\_sfed.py} \\
+    Relational $c=u^0$ ($k_w=0$), no photon $\hat{\mathbf{x}}_\gamma$, entropy arrow & \texttt{Assumption} & \cite{giovannetti2015quantum,smith2007photon} \\
+    RS hierarchy ansatz, $K_7$ isometries, GP bulk fermions & \texttt{Assumption} & \cite{randall1999large,duff1994kaluza,gherghetta2000bulk} \\
+    EW KK mass ($23\,\mathrm{TeV}$), LHAASO, Fermi-LAT, MAGIC bounds & \texttt{Observational} & \cite{davoudiasl2000bulk,cao2024stringent,vasileiou2013constraints,acciari2020bounds} \\
+    11D TOE completion \& IR Lorentz recovery (Conj.~\ref{conj:unification}) & \texttt{Conjecture} & Open TOE completion \& non-projectable HL IR recovery \\
+    \hline\hline
+  \end{tabular}
+\end{table*}
 
 \begin{table}[t]
   \centering
@@ -298,13 +275,13 @@ Theorems~\ref{thm:dispersion}, \ref{thm:thick_brane}, and~\ref{thm:hierarchy} co
     \hline
     Bulk KK mass & $m_{\mathrm{KK},1} \gtrsim 23\,\mathrm{TeV}/c^2$ & \cite{davoudiasl2000bulk} \\
     Bulk scale & $R_{\mathrm{eff}} \lesssim 8.58\times 10^{-21}\,\mathrm{m}$ & \cite{davoudiasl2000bulk} \\
-    Zero-mode mass & $m_0 \lesssim 10^{-18}\,\mathrm{eV}/c^2$ & Thm.~\ref{thm:dispersion} \\
+    Zero-mode mass & $m_0 \lesssim 10^{-18}\,\mathrm{eV}/c^2$ & Prop.~\ref{prop:dispersion} \\
     KK mixing & LSW, Coulomb, stellar & \cite{jaeckel2014hidden} \\
     LHAASO ($10\,\mathrm{TeV}$) & $|\Delta c_{\mathrm{eff}}/c|_{n=1} < 8.19\times 10^{-17}$ & \cite{cao2024stringent} \\
     LHAASO ($n=2$) & $L_w \lesssim 2.69\times 10^{-28}\,\mathrm{m}$ & \cite{cao2024stringent} \\
     Fermi-LAT ($31\,\mathrm{GeV}$) & $|\Delta c_{\mathrm{eff}}/c|_{n=1} < 3.34\times 10^{-19}$ & \cite{vasileiou2013constraints} \\
     MAGIC ($1\,\mathrm{TeV}$) & $|\Delta c_{\mathrm{eff}}/c|_{n=1} < 1.72\times 10^{-16}$ & \cite{acciari2020bounds} \\
-    HL UV ($z=3$, $10\,\mathrm{TeV}$) & $|\Delta c_{\mathrm{eff}}/c| \approx 1.13\times 10^{-60}$ & Thm.~\ref{thm:unification} \\
+    HL UV ($z=3$, $10\,\mathrm{TeV}$) & $|\Delta c_{\mathrm{eff}}/c| \approx 1.13\times 10^{-60}$ & Assump.~\ref{assump:unification} \\
     \hline\hline
   \end{tabular}
 \end{table}
@@ -321,12 +298,12 @@ Electroweak precision measurements of warped bulk gauge fields~\cite{davoudiasl2
 \section{Discussion and Limitations}
 \label{sec:discussion}
 
-Our analysis clarifies both the explanatory reach and the strict boundaries of (H1)--(H3) (illustrated conceptually in Fig.~\ref{fig:block_cross_sections}). First, (H2) is mathematically coherent when $u^0 = dx^0/dt$ is understood relationally via the Page--Wootters mechanism~\cite{giovannetti2015quantum,foti2021time}, eliminating any need for a sixth-dimensional meta-time. Second, while 5D null projection~\cite{billyard2001induced,baptista2025test} and bulk superposition~\cite{sanz2010understanding} naturally unify geometric propagation and double-slit interference, Theorem~\ref{thm:waveparticle} proves that purely classical 5D projection cannot replace Fock quantization for multi-photon correlations ($g^{(2)}(0) = 0$) or Bell nonlocality. Third, Proposition~\ref{prop:reversal} shows that reversing a foliation parameter reverses kinematic cross-section ordering without reversing thermodynamic entropy gradients. Fourth, Theorem~\ref{thm:thick_brane} separates Page--Wootters clock-induced phase decoherence from thick-brane dispersion, while Theorem~\ref{thm:hierarchy} demonstrates how warped 5D geometry bridges 16 orders of magnitude in energy and size~\cite{randall1999large,choudhury2007generalization} and unifies 4D gravity, $U(1)$ electromagnetism, and the radion~\cite{overduin1997kaluza,rasouli2022noncompactified}. Finally, Theorem~\ref{thm:unification} shows how lifting to $\mathcal{M}_4 \times K_7/\mathbb{Z}_2$ ($D=11$)~\cite{duff1994kaluza,gherghetta2000bulk} and promoting $\Sigma_t$ to the privileged foliation of consistent Ho\v{r}ava--Lifshitz gravity~\cite{wang2017gravity,blas2010consistent,barvinsky2016renormalization} closes the gauge-rank, chirality, and UV-renormalizability gaps while remaining fully consistent with LHAASO bounds.
+Our analysis clarifies both the explanatory reach and the strict boundaries of (H1)--(H3) (illustrated conceptually in Fig.~\ref{fig:block_cross_sections}). First, (H2) is mathematically coherent when $u^0 = dx^0/dt$ is understood relationally via the Page--Wootters mechanism~\cite{giovannetti2015quantum,foti2021time} (Assumption~\ref{assump:speed}), eliminating any need for a sixth-dimensional meta-time. Second, while 5D null projection~\cite{billyard2001induced,baptista2025test} and bulk superposition~\cite{sanz2010understanding} naturally unify geometric propagation and double-slit interference, Proposition~\ref{prop:waveparticle} and Assumption~\ref{assump:position} show that purely classical 5D projection cannot replace Fock quantization for multi-photon correlations ($g^{(2)}(0) = 0$) or Bell nonlocality. Third, Proposition~\ref{prop:reversal} formally proves palindrome cross-section reversal in Lean~4 while Assumption~\ref{assump:arrow} notes that thermodynamic entropy gradients depend on boundary conditions rather than the sign of $d\lambda$. Fourth, Proposition~\ref{prop:thick_brane} separates Page--Wootters clock-induced phase decoherence from thick-brane dispersion, while Assumption~\ref{assump:hierarchy} evaluates how warped 5D geometry bridges 16 orders of magnitude in energy and size~\cite{randall1999large,choudhury2007generalization} and unifies 4D gravity, $U(1)$ electromagnetism, and the radion~\cite{overduin1997kaluza,rasouli2022noncompactified}. Finally, Assumption~\ref{assump:unification} and Conjecture~\ref{conj:unification} frame the lift to $\mathcal{M}_4 \times K_7/\mathbb{Z}_2$ ($D=11$)~\cite{duff1994kaluza,gherghetta2000bulk} and $\mathrm{Diff}_{\mathcal{F}}$ Ho\v{r}ava--Lifshitz UV scaling~\cite{wang2017gravity,blas2010consistent,barvinsky2016renormalization}: while UV dispersion at $z=3$ obeys LHAASO bounds, full Standard Model completion and IR Lorentz recovery remain open conjectures~\cite{barvinsky2022beta,blas2010comment}.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-We have established 5D-SFED and its 11D foliation-preserving extension as a mathematically consistent, falsifiable framework for hypotheses (H1)--(H3). Within this framework, the apparent speed of light $c = u^0$ emerges as the relational foliation pace for $k_w = 0$ zero-modes, wave-particle duality arises from extended bulk interference coupled to localized 3D detectors (subject to Fock quantization), warped geometry bridges the Planck--electroweak hierarchy ($kL \approx 36.84$), and the $\mathcal{M}_4 \times K_7/\mathbb{Z}_2$ Ho\v{r}ava--Lifshitz lift accounts for the Standard Model gauge group, chiral fermions, and UV power-counting renormalizability without violating GRB dispersion limits.
+We have formalized 5D-SFED and audited its kinematic, quantum-optical, and 11D-lift claims across a five-tier verification ledger (\texttt{formal}, \texttt{derived}, \texttt{assumption}, \texttt{observational}, \texttt{conjecture}). Core dimensional and geometric identities—SI action consistency, $v_{\mathrm{ph},3}v_{\mathrm{gr},3} = (u^0)^2$, and sphere cross-section palindrome reversal—are machine-checked in Lean~4, while numerical checks verify KK delays, LHAASO/Fermi-LAT/MAGIC dispersion bounds ($L_w \lesssim 2.69\times 10^{-28}\,\mathrm{m}$), and the warped hierarchy scale ($M_{\mathrm{IR}} \approx 1.22\,\mathrm{TeV}$ at $kL \approx 36.84$). Physical identification of $c = u^0$ ($k_w=0$), Fock/Born-rule quantum detection, and the 11D $\mathcal{M}_4 \times K_7/\mathbb{Z}_2$ Ho\v{r}ava--Lifshitz completion are explicitly separated as assumptions and open conjectures for subsequent RG and anomaly analysis.
 
 \section*{Acknowledgments}
 This manuscript was prepared and verified using symbolic and numerical dimensional checks in Python and peer-reviewed literature audits.
