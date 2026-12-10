@@ -54,18 +54,65 @@ if (Test-Path $metaPath) {
 }
 
 function Clean-LatexText {
-    param([string]$Text)
+    param(
+        [string]$Text,
+        [switch]$Html
+    )
     if ([string]::IsNullOrWhiteSpace($Text)) { return "" }
-    $s = $Text
+    $s = $Text -replace '\\\$', "`0DOLLAR`0"
     $s = $s -replace '\\(?:cite|citep|citet|ref|eqref)\{[^{}]*\}', ''
     $s = $s -replace '\\(?:noindent|centering|medskip|bigskip|smallskip)\b', ''
-    # Unwrap common inline LaTeX formatting macros (iterate for nested braces)
-    $macroPattern = '\\(?:textbf|emph|textit|texttt|text|textrm|textsc|mbox)\{([^{}]*)\}'
+    # Accents and special math constructs
+    $s = $s -replace '\\v\{r\}', ([char]0x0159)
+    $s = $s -replace '\\v\{R\}', ([char]0x0158)
+    $s = $s -replace "\\'e|\\'\{e\}", ([char]0x00e9)
+    $s = $s -replace '\\`e', ([char]0x00e8)
+    $s = $s -replace '\\c\{c\}', ([char]0x00e7)
+    $s = $s -replace '\\dot\{([^{}]+)\}', "`$1$([char]0x0307)"
+    $s = $s -replace '\\mathbb\{Z\}', ([char]0x2124)
+    $s = $s -replace '\\mathbb\{R\}', ([char]0x211d)
+    $s = $s -replace '\\mathbb\{C\}', ([char]0x2102)
+    $s = $s -replace '\\mathbb\{N\}', ([char]0x2115)
+    $s = $s -replace '\\sqrt\{([^{}]*)\}', "$([char]0x221a)(`$1)"
+    # Unwrap common inline LaTeX formatting and math-font macros (iterate for nested braces)
+    $unwrapPattern = '\\(?:textbf|texttt|text|textrm|textsc|mbox|mathcal|mathrm|mathbf|mathit|operatorname)\{([^{}]*)\}'
+    $italicPattern = '\\(?:emph|textit)\{([^{}]*)\}'
     for ($i = 0; $i -lt 8; $i++) {
-        $next = [regex]::Replace($s, $macroPattern, '$1')
+        $next = [regex]::Replace($s, $unwrapPattern, '$1')
+        $next = [regex]::Replace($next, $italicPattern, $(if ($Html) { '<em>$1</em>' } else { '$1' }))
         if ($next -eq $s) { break }
         $s = $next
     }
+    $symbolMap = @(
+        @('\\iff(?![A-Za-z])', [char]0x21d4), @('\\implies(?![A-Za-z])', [char]0x21d2),
+        @('\\rightarrow(?![A-Za-z])|\\to(?![A-Za-z])', [char]0x2192), @('\\leftarrow(?![A-Za-z])', [char]0x2190),
+        @('\\times(?![A-Za-z])', [char]0x00d7), @('\\cdot(?![A-Za-z])', [char]0x00b7), @('\\pm(?![A-Za-z])', [char]0x00b1),
+        @('\\leq?(?![A-Za-z])', [char]0x2264), @('\\geq?(?![A-Za-z])', [char]0x2265),
+        @('\\neq?(?![A-Za-z])', [char]0x2260), @('\\approx(?![A-Za-z])', [char]0x2248),
+        @('\\sim(?![A-Za-z])', [char]0x223c), @('\\succ(?![A-Za-z])', [char]0x227b), @('\\prec(?![A-Za-z])', [char]0x227a),
+        @('\\infty(?![A-Za-z])', [char]0x221e), @('\\partial(?![A-Za-z])', [char]0x2202), @('\\nabla(?![A-Za-z])', [char]0x2207),
+        @('\\top(?![A-Za-z])', [char]0x22a4),
+        @('\\alpha(?![A-Za-z])', [char]0x03b1), @('\\beta(?![A-Za-z])', [char]0x03b2), @('\\gamma(?![A-Za-z])', [char]0x03b3),
+        @('\\delta(?![A-Za-z])', [char]0x03b4), @('\\Delta(?![A-Za-z])', [char]0x0394), @('\\varepsilon(?![A-Za-z])|\\epsilon(?![A-Za-z])', [char]0x03b5),
+        @('\\theta(?![A-Za-z])', [char]0x03b8), @('\\Theta(?![A-Za-z])', [char]0x0398), @('\\kappa(?![A-Za-z])', [char]0x03ba),
+        @('\\lambda(?![A-Za-z])', [char]0x03bb), @('\\Lambda(?![A-Za-z])', [char]0x039b), @('\\mu(?![A-Za-z])', [char]0x03bc),
+        @('\\nu(?![A-Za-z])', [char]0x03bd), @('\\pi(?![A-Za-z])', [char]0x03c0), @('\\rho(?![A-Za-z])', [char]0x03c1),
+        @('\\sigma(?![A-Za-z])', [char]0x03c3), @('\\Sigma(?![A-Za-z])', [char]0x03a3), @('\\tau(?![A-Za-z])', [char]0x03c4),
+        @('\\varphi(?![A-Za-z])|\\phi(?![A-Za-z])', [char]0x03c6), @('\\Phi(?![A-Za-z])', [char]0x03a6),
+        @('\\omega(?![A-Za-z])', [char]0x03c9), @('\\Omega(?![A-Za-z])', [char]0x03a9)
+    )
+    foreach ($pair in $symbolMap) {
+        $s = $s -replace $pair[0], ([string]$pair[1])
+    }
+    $s = $s -replace '\\(cos|sin|tan|ln|log|exp)(?![A-Za-z])', '$1'
+    if ($Html) {
+        $s = $s -replace '_\{([^{}]+)\}', '<sub>$1</sub>'
+        $s = $s -replace '\^\{([^{}]+)\}', '<sup>$1</sup>'
+        $s = $s -replace '_([A-Za-z0-9*\u0370-\u03ff]+)', '<sub>$1</sub>'
+        $s = $s -replace '\^([A-Za-z0-9+\-\u0370-\u03ff\u22a4]+)', '<sup>$1</sup>'
+    }
+    $s = $s -replace '\$', ''
+    $s = $s -replace "`0DOLLAR`0", '$'
     $s = $s -replace '\\\\', ' '
     $s = $s -replace '---', ([char]0x2014)
     $s = $s -replace '--', ([char]0x2013)
@@ -73,7 +120,6 @@ function Clean-LatexText {
     $s = $s -replace '\\[,;: ]', ' '
     $s = $s -replace '\\%', '%'
     $s = $s -replace '\\&', '&'
-    $s = $s -replace '\\\$', '$'
     $s = $s -replace '\\_', '_'
     $s = $s -replace '``|''''', '"'
     $s = ($s -replace '\s+', ' ').Trim()
@@ -92,13 +138,15 @@ if ([string]::IsNullOrWhiteSpace($Title)) {
 $Title = Clean-LatexText $Title
 
 if ([string]::IsNullOrWhiteSpace($Description)) {
-    if ($texContent -match '(?s)\\begin\{abstract\}(.*?)\\end\{abstract\}') {
+    if ($metaObj -and $metaObj.description) {
+        $Description = [string]$metaObj.description
+    } elseif ($texContent -match '(?s)\\begin\{abstract\}(.*?)\\end\{abstract\}') {
         $Description = $Matches[1]
     } else {
         $Description = $Title
     }
 }
-$Description = Clean-LatexText $Description
+$Description = Clean-LatexText $Description -Html
 
 if ((-not $Keywords -or $Keywords.Count -eq 0) -and $metaObj -and $metaObj.tags) {
     $Keywords = @($metaObj.tags | ForEach-Object { [string]$_ })

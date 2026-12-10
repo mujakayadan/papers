@@ -115,20 +115,96 @@ function extractLatexArg(tex, cmdName) {
   return tex.slice(openIdx + 1, closeIdx);
 }
 
-export function cleanLatexText(text) {
+const LATEX_SYMBOL_MAP = [
+  [/\\iff(?![A-Za-z])/g, "\u21d4"],
+  [/\\implies(?![A-Za-z])/g, "\u21d2"],
+  [/\\rightarrow(?![A-Za-z])|\\to(?![A-Za-z])/g, "\u2192"],
+  [/\\leftarrow(?![A-Za-z])/g, "\u2190"],
+  [/\\times(?![A-Za-z])/g, "\u00d7"],
+  [/\\cdot(?![A-Za-z])/g, "\u00b7"],
+  [/\\pm(?![A-Za-z])/g, "\u00b1"],
+  [/\\leq?(?![A-Za-z])/g, "\u2264"],
+  [/\\geq?(?![A-Za-z])/g, "\u2265"],
+  [/\\neq?(?![A-Za-z])/g, "\u2260"],
+  [/\\approx(?![A-Za-z])/g, "\u2248"],
+  [/\\sim(?![A-Za-z])/g, "\u223c"],
+  [/\\succ(?![A-Za-z])/g, "\u227b"],
+  [/\\prec(?![A-Za-z])/g, "\u227a"],
+  [/\\infty(?![A-Za-z])/g, "\u221e"],
+  [/\\partial(?![A-Za-z])/g, "\u2202"],
+  [/\\nabla(?![A-Za-z])/g, "\u2207"],
+  [/\\top(?![A-Za-z])/g, "\u22a4"],
+  [/\\alpha(?![A-Za-z])/g, "\u03b1"],
+  [/\\beta(?![A-Za-z])/g, "\u03b2"],
+  [/\\gamma(?![A-Za-z])/g, "\u03b3"],
+  [/\\delta(?![A-Za-z])/g, "\u03b4"],
+  [/\\Delta(?![A-Za-z])/g, "\u0394"],
+  [/\\varepsilon(?![A-Za-z])|\\epsilon(?![A-Za-z])/g, "\u03b5"],
+  [/\\theta(?![A-Za-z])/g, "\u03b8"],
+  [/\\Theta(?![A-Za-z])/g, "\u0398"],
+  [/\\kappa(?![A-Za-z])/g, "\u03ba"],
+  [/\\lambda(?![A-Za-z])/g, "\u03bb"],
+  [/\\Lambda(?![A-Za-z])/g, "\u039b"],
+  [/\\mu(?![A-Za-z])/g, "\u03bc"],
+  [/\\nu(?![A-Za-z])/g, "\u03bd"],
+  [/\\pi(?![A-Za-z])/g, "\u03c0"],
+  [/\\rho(?![A-Za-z])/g, "\u03c1"],
+  [/\\sigma(?![A-Za-z])/g, "\u03c3"],
+  [/\\Sigma(?![A-Za-z])/g, "\u03a3"],
+  [/\\tau(?![A-Za-z])/g, "\u03c4"],
+  [/\\varphi(?![A-Za-z])|\\phi(?![A-Za-z])/g, "\u03c6"],
+  [/\\Phi(?![A-Za-z])/g, "\u03a6"],
+  [/\\omega(?![A-Za-z])/g, "\u03c9"],
+  [/\\Omega(?![A-Za-z])/g, "\u03a9"],
+  [/\\(?:cos|sin|tan|ln|log|exp)(?![A-Za-z])/g, (m) => m.slice(1)],
+];
+
+const BLACKBOARD_MAP = { Z: "\u2124", R: "\u211d", C: "\u2102", N: "\u2115", Q: "\u211a" };
+
+export function cleanLatexText(text, { html = false } = {}) {
   if (!text) return "";
   let s = text;
+  // Preserve escaped \$ before stripping math delimiters
+  s = s.replace(/\\\$/g, "\u0000DOLLAR\u0000");
   // Remove citation/reference and layout-only macros
   s = s.replace(/\\(?:cite|citep|citet|ref|eqref)\{[^{}]*\}/g, "");
   s = s.replace(/\\(?:noindent|centering|medskip|bigskip|smallskip)\b/g, "");
-  // Unwrap formatting macros iteratively from innermost braces outward
-  const macroRe = /\\(?:textbf|emph|textit|texttt|text|textrm|textsc|mbox)\{([^{}]*)\}/g;
+  // Convert common LaTeX accents
+  s = s
+    .replace(/\\v\{r\}/g, "\u0159")
+    .replace(/\\v\{R\}/g, "\u0158")
+    .replace(/\\'e/g, "\u00e9")
+    .replace(/\\'\{e\}/g, "\u00e9")
+    .replace(/\\`e/g, "\u00e8")
+    .replace(/\\"([ou])/gi, (_, c) => ({ o: "\u00f6", O: "\u00d6", u: "\u00fc", U: "\u00dc" })[c])
+    .replace(/\\c\{c\}/g, "\u00e7")
+    .replace(/\\dot\{([^{}]+)\}/g, "$1\u0307");
+  // Convert blackboard bold and square roots
+  s = s.replace(/\\mathbb\{([A-Z])\}/g, (_, ch) => BLACKBOARD_MAP[ch] ?? ch);
+  s = s.replace(/\\sqrt\{([^{}]*)\}/g, "\u221a($1)");
+  // Unwrap formatting and math-font macros iteratively from innermost braces outward
+  const unwrapRe =
+    /\\(?:textbf|texttt|text|textrm|textsc|mbox|mathcal|mathrm|mathbf|mathit|operatorname)\{([^{}]*)\}/g;
+  const italicRe = /\\(?:emph|textit)\{([^{}]*)\}/g;
   for (let i = 0; i < 8; i++) {
-    const next = s.replace(macroRe, "$1");
+    let next = s.replace(unwrapRe, "$1");
+    next = next.replace(italicRe, html ? "<em>$1</em>" : "$1");
     if (next === s) break;
     s = next;
   }
+  for (const [re, replacement] of LATEX_SYMBOL_MAP) {
+    s = s.replace(re, replacement);
+  }
+  if (html) {
+    s = s
+      .replace(/_\{([^{}]+)\}/g, "<sub>$1</sub>")
+      .replace(/\^\{([^{}]+)\}/g, "<sup>$1</sup>")
+      .replace(/_([A-Za-z0-9*\u0370-\u03ff]+)/g, "<sub>$1</sub>")
+      .replace(/\^([A-Za-z0-9+\-\u0370-\u03ff\u22a4]+)/g, "<sup>$1</sup>");
+  }
   s = s
+    .replace(/\$/g, "")
+    .replace(/\u0000DOLLAR\u0000/g, "$")
     .replace(/\\\\/g, " ")
     .replace(/---/g, "\u2014")
     .replace(/--/g, "\u2013")
@@ -136,7 +212,6 @@ export function cleanLatexText(text) {
     .replace(/\\[,;: ]/g, " ")
     .replace(/\\%/g, "%")
     .replace(/\\&/g, "&")
-    .replace(/\\\$/g, "$")
     .replace(/\\_/g, "_")
     .replace(/``|''/g, '"')
     .replace(/\s+/g, " ")
@@ -434,9 +509,9 @@ async function main() {
   if (!rawTitle) {
     throw new Error(`Could not determine title from meta.json or ${texFile}`);
   }
-  const title = cleanLatexText(rawTitle);
-  const rawDesc = extractAbstract(texContent) || title;
-  const description = cleanLatexText(rawDesc);
+  const title = cleanLatexText(rawTitle, { html: false });
+  const rawDesc = metaObj?.description || extractAbstract(texContent) || title;
+  const description = cleanLatexText(rawDesc, { html: true });
   const keywords = Array.isArray(metaObj?.tags) ? metaObj.tags.map(String) : [];
 
   const baseUrl = opts.sandbox ? "https://sandbox.zenodo.org" : "https://zenodo.org";
