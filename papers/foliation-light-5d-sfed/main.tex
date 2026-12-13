@@ -6,6 +6,7 @@
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{xcolor}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
 \usepackage[backend=biber,style=numeric,sorting=none]{biblatex}
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
 
@@ -269,6 +270,7 @@ Propositions~\ref{prop:dispersion}--\ref{prop:thick_brane}, Observational Bounds
   \label{tab:bounds}
   \scriptsize
   \renewcommand{\arraystretch}{1.25}
+  \resizebox{\linewidth}{!}{%
   \begin{tabular}{@{}lll@{}}
     \hline\hline
     Observable & Bound & Ref. \\
@@ -283,7 +285,8 @@ Propositions~\ref{prop:dispersion}--\ref{prop:thick_brane}, Observational Bounds
     MAGIC ($1\,\mathrm{TeV}$) & $|\Delta c_{\mathrm{eff}}/c|_{n=1} < 1.72\times 10^{-16}$ & \cite{acciari2020bounds} \\
     HL UV ($z=3$, $10\,\mathrm{TeV}$) & $|\Delta c_{\mathrm{eff}}/c| \approx 1.13\times 10^{-60}$ & Assump.~\ref{assump:unification} \\
     \hline\hline
-  \end{tabular}
+  \end{tabular}%
+  }
 \end{table}
 
 Electroweak precision measurements of warped bulk gauge fields~\cite{davoudiasl2000bulk} require $m_{\mathrm{KK},1} \gtrsim 23\,\mathrm{TeV}/c^2$ ($R_{\mathrm{eff}} \lesssim 8.58\times 10^{-21}\,\mathrm{m}$), while LSW, Cavendish, and stellar-cooling bounds restrict hidden-photon KK mixing~\cite{jaeckel2014hidden}. At astrophysical distances, LHAASO observations of GRB 221009A~\cite{cao2024stringent} ($E_{\mathrm{QG},1} > 10 E_{\mathrm{Pl}}$, $E_{\mathrm{QG},2} > 6\times 10^{-8}E_{\mathrm{Pl}}$ at $E_\gamma = 10\,\mathrm{TeV}$, $D \approx 745\,\mathrm{Mpc}$) constrain $|\Delta c_{\mathrm{eff}}/c|_{n=1} < 8.19\times 10^{-17}$ and $|\Delta c_{\mathrm{eff}}/c|_{n=2} < 2.80\times 10^{-16}$, bounding the quadratic thick-brane scale to $L_w \lesssim 2.69\times 10^{-28}\,\mathrm{m}$. An un-suppressed thick-brane dispersion with $L_w = 10^{-25}\,\mathrm{m}$ would yield $\mathrm{SNR} = |\Delta t|/\sigma_t \approx 2.95\times 10^6$ (for $\sigma_t = 1\,\mathrm{s}$) and is decisively excluded, whereas the baseline $k_w = 0$ zero-mode gives $\Delta t = 0$ ($\mathrm{SNR} = 0$). Complementary limits from Fermi-LAT GRB 090510~\cite{vasileiou2013constraints} ($E_{\mathrm{QG},1} > 7.6 E_{\mathrm{Pl}}$ at $31\,\mathrm{GeV}$) and MAGIC GRB 190114C~\cite{acciari2020bounds} ($E_{\mathrm{QG},1} > 5.8\times 10^{18}\,\mathrm{GeV}$, $E_{\mathrm{QG},2} > 6.3\times 10^{10}\,\mathrm{GeV}$ at $1\,\mathrm{TeV}$) further corroborate this null-dispersion bound.

@@ -6,6 +6,7 @@
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{xcolor}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
 \usepackage[backend=biber,style=numeric,sorting=none]{biblatex}
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
 
@@ -266,6 +267,7 @@ All formal Lean~4 theorems, numerical RG/rescue arms, Shapiro checks, and the se
   \scriptsize
   \setlength{\tabcolsep}{3.0pt}
   \renewcommand{\arraystretch}{1.25}
+  \resizebox{\linewidth}{!}{%
   \begin{tabular}{@{}lll@{}}
     \hline\hline
     Statement & Verified Quantity & Value / Bound \\
@@ -280,7 +282,8 @@ All formal Lean~4 theorems, numerical RG/rescue arms, Shapiro checks, and the se
     Prop.~\ref{prop:discovery} & Areal $p_{\mathrm{ang}}$ / $f_\theta(r)$ & $2.000000$ / $8.66\times 10^{-16}$ err \\
     Prop.~\ref{prop:discovery} & GP shift lapse bias & $0.140 \pm 0.013$ (pullback $<10^{-12}$) \\
     \hline\hline
-  \end{tabular}
+  \end{tabular}%
+  }
 \end{table}
 
 \subsection{4-Way PyTorch Neural World-Model Benchmark}
@@ -325,10 +328,10 @@ Without any hardcoded field equations, \texttt{SelfSupervisedWorldModel} achieve
   \end{tabular}
 \end{table*}
 
-\subsection{General $d$-DOF 5-System SOTA Benchmark}
+\subsection{General \texorpdfstring{$d$}{d}-DOF 5-System SOTA Benchmark}
 \label{subsec:sota_benchmark}
 
-To remove the radial $1/r$ ansatz completely and scale to arbitrary degrees of freedom $d$, we generalize \texttt{GeneralSelfSupervisedWorldModel} (\texttt{general\_world\_model.py}) and all baselines to arbitrary `dof` using a lower-triangular Cholesky factor $L(\mathbf{q}) \in \mathbb{R}^{d\times d}$ for symmetric positive-definite $M(\mathbf{q}) = L(\mathbf{q})L(\mathbf{q})^\top$ and \texttt{torch.linalg.solve} in the Euler--Lagrange equations, with zero hardcoded PDEs. The architecture combines: (i) a 5-tap \texttt{LatentTrajectoryDenoiser} trained via self-supervised kinematic consistency $\mathcal{L}_{\mathrm{kin}} = \|(\mathbf{q}_{t+1}-\mathbf{q}_t)/\Delta t - \frac{1}{2}(\dot{\mathbf{q}}_{t+1}+\dot{\mathbf{q}}_t)\|^2$; (ii) a smooth \texttt{SiLU}-activated RealNVP \texttt{InvertibleCoordinateFlow} $\Phi_\psi: \mathbf{q}\mapsto\mathbf{z}$; (iii) identity-initialized $d\times d$ metric dynamics with Occam sparsity $\lambda_{\mathrm{occ}}(\|M(q)-I_d\|_F^2 + \|A(q)\|^2)$ ($\lambda_{\mathrm{occ}}=5\times 10^{-3}$) and dense $K=10$ differentiable RK2 midpoint rollout training; and (iv) a Barlow-Twins Noether/Killing invariant head $\mathcal{I}_\phi(\mathbf{q},\dot{\mathbf{q}})$.
+To remove the radial $1/r$ ansatz completely and scale to arbitrary degrees of freedom $d$, we generalize \texttt{GeneralSelfSupervisedWorldModel} (\texttt{general\_world\_model.py}) and all baselines to arbitrary \texttt{dof} using a lower-triangular Cholesky factor $L(\mathbf{q}) \in \mathbb{R}^{d\times d}$ for symmetric positive-definite $M(\mathbf{q}) = L(\mathbf{q})L(\mathbf{q})^\top$ and \texttt{torch.linalg.solve} in the Euler--Lagrange equations, with zero hardcoded PDEs. The architecture combines: (i) a 5-tap \texttt{LatentTrajectoryDenoiser} trained via self-supervised kinematic consistency $\mathcal{L}_{\mathrm{kin}} = \|(\mathbf{q}_{t+1}-\mathbf{q}_t)/\Delta t - \frac{1}{2}(\dot{\mathbf{q}}_{t+1}+\dot{\mathbf{q}}_t)\|^2$; (ii) a smooth \texttt{SiLU}-activated RealNVP \texttt{InvertibleCoordinateFlow} $\Phi_\psi: \mathbf{q}\mapsto\mathbf{z}$; (iii) identity-initialized $d\times d$ metric dynamics with Occam sparsity $\lambda_{\mathrm{occ}}(\|M(q)-I_d\|_F^2 + \|A(q)\|^2)$ ($\lambda_{\mathrm{occ}}=5\times 10^{-3}$) and dense $K=10$ differentiable RK2 midpoint rollout training; and (iv) a Barlow-Twins Noether/Killing invariant head $\mathcal{I}_\phi(\mathbf{q},\dot{\mathbf{q}})$.
 
 We benchmark all four models across 5 random seeds ($\text{mean}\pm\text{std}$) at $\sigma = 10^{-2}$ using 4th-order Runge--Kutta (RK4) evaluation on five distinct OOD systems—Cartesian Schwarzschild ($d=2$), non-spherical Kerr ($a=0.7M$, $d=2$), 5D warped thick-brane ($d=2$), chaotic double pendulum ($d=2$), and coupled 3-DOF orbital thick-brane \texttt{Orbital5D\_3DOF} ($d=3$ in $(x,y,w)$)—plus a 500-step Symplectic Velocity-Verlet long-horizon test on \texttt{DoublePendulum}, a Kerr noise sweep, and 5-arm ablations (Tables~\ref{tab:sota_benchmark}--\ref{tab:ablations}, Fig.~\ref{fig:sota_ablations}). \texttt{GeneralSelfSupervisedWorldModel} ranks \#1 on energy drift $|\Delta E/E|$ across \emph{all five} systems, ranks \#1 on \emph{both} OOD MSE and $|\Delta E/E|$ on \texttt{ThickBrane5D} ($1.02\times 10^{-2}$, $4.08\times 10^{-2}$) and 3-DOF \texttt{Orbital5D\_3DOF} ($7.54\times 10^{-3}$, $1.20\times 10^{-1}$), and achieves $5.41\times 10^{-1}\pm 1.42\times 10^{-1}$ drift ($85.6\pm 39.1$ MSE, $3.6\times$ lower MSE than \texttt{SymplecticHNN} at $304.9\pm 67.6$) on the 500-step Verlet chaotic rollout.
 
@@ -387,6 +390,7 @@ Scaling training to 600 epochs with $K=15$ dense rollouts ($\sigma=10^{-2}$, 5 s
   \scriptsize
   \setlength{\tabcolsep}{3.0pt}
   \renewcommand{\arraystretch}{1.20}
+  \resizebox{\linewidth}{!}{%
   \begin{tabular}{@{}llcc@{}}
     \hline\hline
     System & Variant & OOD MSE & $|\Delta E / E|$ \\
@@ -403,7 +407,8 @@ Scaling training to 600 epochs with $K=15$ dense rollouts ($\sigma=10^{-2}$, 5 s
     Kerr & w/o Flow & $(1.75\pm 0.29)\times 10^{-3}$ & $(1.33\pm 0.28)\times 10^{-2}$ \\
     Kerr & w/o Denoiser & $(1.45\pm 0.25)\times 10^{-3}$ & $(1.36\pm 0.31)\times 10^{-2}$ \\
     \hline\hline
-  \end{tabular}
+  \end{tabular}%
+  }
 \end{table}
 
 \section{Discussion and Conclusion}
