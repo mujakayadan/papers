@@ -34,7 +34,7 @@
 \title{\textbf{Physics-Informed Optimization Geometry: Machine-Checked Invariants, Symplectic-Foliation Dynamics, and Empirical Benchmarks}}
 
 \author{Muja Kayadan}
-\date{\today \quad DOI: \texttt{10.5281/zenodo.25536965}}
+\date{\today \quad DOI: \texttt{10.5281/zenodo.25541331}}
 
 \begin{document}
 
@@ -42,7 +42,7 @@
 \begin{@twocolumnfalse}
 \maketitle
 \begin{abstract}
-Physical analogies often inspire neural network optimizers and regularizers, including Lorentz forces, symplectic phase space, gauge symmetry, Pauli exclusion, foliation lapse, and renormalization. Informal analogies frequently mix provable geometric invariants, empirical trade-offs, exact physical correspondences, and loose metaphors. We audit physics-informed optimization geometry under a four-tier epistemic ledger (\texttt{Formal}, \texttt{Empirical}, \texttt{Bridge}, \texttt{Heuristic}). First, we build a Lean~4 + Mathlib library (\texttt{CosmicLossGeometry}, 57 public theorems across five modules, zero \texttt{sorry}, standard axioms only). It formalizes skew-symmetric magnetic operators ($J^\top=-J$) and orthogonal Cayley rotations, exact Fr\'echet Jacobians for St\"ormer--Verlet ($\det=1$) and Conformal Symplectic Leapfrog ($\det=e^{-\gamma h}$), ReLU scale-gauge invariance with balanced-norm AM--GM optimality and continuous Noether conservation ($\|W_1\|_F^2-\|W_2\|_F^2=\mathrm{const}$), unit-sphere Gram-determinant bounds ($0\le\det G\le 1$), and foliation lapse throttling $N(g)=(1+c\|g\|^2)^{-1/2}$ ($\|N(g)g\|^2<1/c$) paired with Cholesky SPD preconditioning $P=LL^\top\succ 0$. Second, we map exact structural bridges to 11D Foliation-Preserving Unification and prove hard epistemic boundaries with 5D-SFED, including a proof that classical Langevin or SGD noise cannot cross the Cauchy--Schwarz antibunching bound $g^{(2)}(0)\ge 1$. Third, six multi-seed PyTorch suites with factorial ablations separate measured gains from negative findings. Non-reversible Langevin reduces 20D equilibration steps by $12.0\times$ and IACT by $5.7\times$. Gradient-aligned Cayley momentum beats SGD+Momentum on ravines, lowers CIFAR-10 $\lambda_{\max}$ by $21.4\%$, and prevents the $100\%$ explicit-Euler blow-up at high $\alpha$. At $8\times$ super-critical LR, FLASO holds $0\%$ divergence (vs.\ $100\%$ for Heavy-Ball, Nesterov, and CSL, and $33\%$ for clipping on Fashion-MNIST), leads all six CIFAR-10 arms ($70.52\%$ vs.\ $63.54\%$ AdamW), and cuts Hessian trace by $2.3\text{--}4.4\times$. Cholesky-Lapse cuts 11D metric-discovery steps by $20\text{--}200\times$ and OOD neural error by $4.2\times$ relative to Adam. Coulomb gauge fixing rescues imbalanced SGD ($23.5\%\to 88.3\%$), raises pure-ReLU CIFAR-10 accuracy by $+2.0\text{--}2.7\%$ ($17\times$ less orbit drift), and removes $100\%$ of artificial gauge-drifted LMC barriers post hoc. Normalized Slater repulsion lowers MoE expert cosine by $3.5\times$ ($\mathrm{eRank}=7.99/8.0$) and attention cosine by $1.8\times$. Scale-gauge-invariant RG pruning survives extreme gauge distortion ($84.4\%$ vs.\ $10.0\%$ magnitude collapse at $70\%$ sparsity), while exposing an $\mathcal{O}(1/(H_\ell W_\ell))$ ConvNet scaling pitfall that layer-wise thresholding fixes.
+Geometric operators from classical and statistical physics, including skew-symmetric drifts, symplectic integrators, gauge projections, determinantal repulsion, foliation lapse throttling, and spectral coarse-graining, frequently motivate neural network optimizers and regularizers. Translating continuous physical structure into discrete training algorithms, however, can silently break the invariants that motivate those methods. We audit physics-informed optimization geometry under a three-tier verification ledger (\texttt{Formal}, \texttt{Empirical}, \texttt{Bridge}). First, we build a Lean~4 + Mathlib library (\texttt{CosmicLossGeometry}, 57 public theorems across five modules, zero \texttt{sorry}, standard axioms only). It formalizes skew-symmetric magnetic operators ($J^\top=-J$) and orthogonal Cayley rotations, exact Fr\'echet Jacobians for St\"ormer--Verlet ($\det=1$) and Conformal Symplectic Leapfrog ($\det=e^{-\gamma h}$), ReLU scale-gauge invariance with balanced-norm AM--GM optimality and continuous Noether conservation ($\|W_1\|_F^2-\|W_2\|_F^2=\mathrm{const}$), unit-sphere Gram-determinant bounds ($0\le\det G\le 1$), and foliation lapse throttling $N(g)=(1+c\|g\|^2)^{-1/2}$ ($\|N(g)g\|^2<1/c$) paired with Cholesky SPD preconditioning $P=LL^\top\succ 0$. Second, we establish exact structural bridges to 11D Foliation-Preserving Unification and prove mathematical boundaries with 5D-SFED, including the coherence bound $g^{(2)}(0) = 1 + \mathrm{Var}(I)/\langle I\rangle^2 \ge 1$ for classical stochastic optimization dynamics. Third, six multi-seed PyTorch suites with factorial ablations separate measured gains from negative findings. Non-reversible Langevin reduces 20D equilibration steps by $12.0\times$ and IACT by $5.7\times$. Gradient-aligned Cayley momentum beats SGD+Momentum on ravines, lowers CIFAR-10 $\lambda_{\max}$ by $21.4\%$, and prevents the $100\%$ explicit-Euler blow-up at high $\alpha$. At $8\times$ super-critical LR, FLASO holds $0\%$ divergence (vs.\ $100\%$ for Heavy-Ball, Nesterov, and CSL, and $33\%$ for clipping on Fashion-MNIST), leads all six CIFAR-10 arms ($70.52\%$ vs.\ $63.54\%$ AdamW), and cuts Hessian trace by $2.3\text{--}4.4\times$. Cholesky-Lapse cuts 11D metric-discovery steps by $20\text{--}200\times$ and OOD neural error by $4.2\times$ relative to Adam. Coulomb gauge fixing rescues imbalanced SGD ($23.5\%\to 88.3\%$), raises pure-ReLU CIFAR-10 accuracy by $+2.0\text{--}2.7\%$ ($17\times$ less orbit drift), and removes $100\%$ of artificial gauge-drifted LMC barriers post hoc. Normalized Slater repulsion lowers MoE expert cosine by $3.5\times$ ($\mathrm{eRank}=7.99/8.0$) and attention cosine by $1.8\times$. Scale-gauge-invariant RG pruning survives extreme gauge distortion ($84.4\%$ vs.\ $10.0\%$ magnitude collapse at $70\%$ sparsity), while exposing an $\mathcal{O}(1/(H_\ell W_\ell))$ ConvNet scaling pitfall that layer-wise thresholding fixes.
 \end{abstract}
 \vspace{1.2em}
 \end{@twocolumnfalse}
@@ -51,32 +51,31 @@ Physical analogies often inspire neural network optimizers and regularizers, inc
 \section{Introduction}
 \label{sec:intro}
 
-Deep neural network optimization shares formal mathematical structure with classical and statistical physics. Active research areas include non-reversible phase-space flows~\cite{lelievre2013optimal,futami2021skew}, conformal symplectic integration~\cite{franca2020conformal,franca2021dissipative}, continuous gauge redundancies and Noether charges~\cite{tanaka2021noether,zhao2026symmetry}, determinantal repulsion~\cite{kulesza2012determinantal}, Riemannian metric preconditioning~\cite{amari1996neural,pascanu2013revisiting}, and multi-scale coarse-graining~\cite{li2018neuralrg,kochjanusz2018mutual}. Some authors have also proposed neural-network analogies for emergent field theory and quantum gravity~\cite{vanchurin2020world,vanchurin2021quantum,vanchurin2024emergent,katsnelson2022emergent}.
+Deep neural network optimization shares formal mathematical structure with classical and statistical physics. Active research areas include non-reversible phase-space flows~\cite{lelievre2013optimal,futami2021skew}, conformal symplectic integration~\cite{franca2020conformal,franca2021dissipative}, continuous gauge redundancies and Noether charges~\cite{tanaka2021noether,zhao2026symmetry}, determinantal repulsion~\cite{kulesza2012determinantal}, Riemannian metric preconditioning~\cite{amari1996neural,pascanu2013revisiting}, and multi-scale coarse-graining~\cite{li2018neuralrg,kochjanusz2018mutual}.
 
-Physical intuition is a useful source of optimization operators, but unexamined analogies create two recurring problems:
+Physics-inspired geometry is a useful source of optimization operators, but deploying these ideas rigorously requires addressing two technical challenges:
 \begin{enumerate}
   \item \emph{Hidden Discrete Failure Modes:} A naive discrete version of a continuous physical law can invert its intended behavior. Explicit Euler Lorentz velocity updates inflate $\|v\|^2$ by $(1+\alpha^2)$ per step. Unnormalized Slater log-determinant penalties $-\log\det(H^\top H + \epsilon I)$ push $\|h_i\|\to\infty$ instead of enforcing orthogonality. Symplectic area preservation $\det(DF) = 1$ does \emph{not} prevent blow-up beyond the linear stability window $h\sqrt{\mu} > 2$. Gauge fixing across residual skips or normalization layers silently alters the network function $f_\theta(x)$.
-  \item \emph{Epistemic Category Errors:} Treating heuristic cosmological metaphors as derived physics weakens scientific clarity. Common examples include equating gravitational attraction with gradient descent, or conflating the Principle of Least Action ($\delta S = 0$, whose physical solutions are generically \emph{saddle} points) with loss minimization. More concretely, classical noise from high-temperature SGD or Langevin diffusion cannot violate classical quantum-optical inequalities such as $g^{(2)}(0) \ge 1$.
+  \item \emph{Structural Scope and Mathematical Boundaries:} Optimization operators share exact algebraic structure with foliation-based field models, yet they obey strict mathematical boundaries. Irreversible dissipative gradient descent cannot be equated with a static boundary-value field configuration. Likewise, classical stochasticity from finite-temperature Langevin diffusion or minibatch SGD preserves the Cauchy--Schwarz coherence bound $g^{(2)}(0) \ge 1$ on nonnegative intensity observables.
 \end{enumerate}
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=0.96\textwidth]{figures/fig1_framework.pdf}
-  \caption{Four-tier epistemic architecture separating heuristic physical motivation (Tier~4, amber), machine-checked Lean~4 invariants across 57 theorems in five modules (Tier~1, blue), falsifiable multi-seed PyTorch benchmarks (Tier~2, green), and exact structural bridges alongside hard no-go boundaries with 11D Foliation-Preserving Unification~\cite{kayadan2026foliation11d} and 5D-SFED~\cite{kayadan2026foliation5d} (Tier~3, purple/red).}
+  \caption{Three-tier verification architecture separating machine-checked Lean~4 invariants across 57 theorems in five modules (Tier~1, blue), falsifiable multi-seed PyTorch benchmarks (Tier~2, green), and exact structural bridges alongside mathematical boundaries with 11D Foliation-Preserving Unification~\cite{kayadan2026foliation11d} and 5D-SFED~\cite{kayadan2026foliation5d} (Tier~3, purple/red).}
   \label{fig:framework}
 \end{figure*}
 
-To address both problems, we use a strict \textbf{four-tier epistemic verification ledger} (Fig.~\ref{fig:framework} and Table~\ref{tab:epistemic_ledger}). This extends the verification structure of our companion 5D Static Foliation Electrodynamics (5D-SFED)~\cite{kayadan2026foliation5d} and 11D Foliation-Preserving Unification~\cite{kayadan2026foliation11d} papers:
+To address both challenges, we organize all claims under a \textbf{three-tier verification ledger} (Fig.~\ref{fig:framework} and Table~\ref{tab:epistemic_ledger}), extending the verification structure of our companion 5D Static Foliation Electrodynamics (5D-SFED)~\cite{kayadan2026foliation5d} and 11D Foliation-Preserving Unification~\cite{kayadan2026foliation11d} papers:
 \begin{itemize}
   \item \texttt{Formal}: Algebraic, spectral, and differential invariants machine-checked in Lean~4.36 + Mathlib (57 public theorems across 5 modules, zero \texttt{sorry}, standard foundations only).
   \item \texttt{Empirical}: Falsifiable algorithmic hypotheses tested in controlled multi-seed benchmarks with factorial ablations, Hessian sharpness diagnostics, and negative results reported explicitly.
-  \item \texttt{Bridge}: Exact structural correspondences and proven no-go boundaries connecting optimization operators to 11D Foliation Unification~\cite{kayadan2026foliation11d} and 5D-SFED~\cite{kayadan2026foliation5d}.
-  \item \texttt{Heuristic}: Speculative cosmological or physical analogies kept solely as background motivation and barred from mathematical or physical claims.
+  \item \texttt{Bridge}: Exact structural correspondences and proven mathematical boundaries connecting optimization operators to 11D Foliation Unification~\cite{kayadan2026foliation11d} and 5D-SFED~\cite{kayadan2026foliation5d}.
 \end{itemize}
 
 \begin{table*}[tp]
   \centering
-  \caption{Four-tier epistemic claim-status ledger separating machine-checked Lean~4 invariants, falsifiable empirical ML benchmarks, exact 11D/5D structural bridges and boundaries, and strictly heuristic analogies.}
+  \caption{Three-tier verification ledger separating machine-checked Lean~4 invariants, falsifiable empirical ML benchmarks, and exact 11D/5D structural bridges and mathematical boundaries.}
   \label{tab:epistemic_ledger}
   \scriptsize
   \renewcommand{\arraystretch}{1.10}
@@ -98,9 +97,7 @@ To address both problems, we use a strict \textbf{four-tier epistemic verificati
     RG spectral relevance pruning vs.\ magnitude, Taylor, \& UV ablations (Suite~6) & \texttt{Empirical} & Multi-seed FMNIST/CIFAR-10 + gauge-imbalanced invariance test (\texttt{run\_rg\_pruning.py}). \\
     \midrule
     11D structural bridges: lapse $N(r)\leftrightarrow N(g)$, Cholesky $M=LL^\top$, scale symmetry & \texttt{Bridge} & Exact algebraic maps to 11D Prop.~2, Prop.~5, Thm.~6, Prop.~7~\cite{kayadan2026foliation11d}; $N(g)$ is a singularity-free analogue, not literal $N(r)$. \\
-    5D-SFED boundaries: static block vs.\ dissipative GD; classical $g^{(2)}(0)\ge 1$ no-go & \texttt{Bridge} & Proves classical SGD/Langevin noise ($I\ge 0$) raises $g^{(2)}(0)=1+\mathrm{Var}(I)/\langle I\rangle^2\ge 1$ and cannot cross quantum $g^{(2)}(0)<1$ (Prop.~\ref{prop:nogo_g2})~\cite{kayadan2026foliation5d}. \\
-    \midrule
-    Gravity = GD, cosmos mid-training, $\delta S=0$ = loss min, bosons = steps, Higgs = sharpness & \texttt{Heuristic} & Strictly non-physical intuition; $\delta S=0$ is generically a saddle point, not a minimum. Never claimed as derived physics. \\
+    5D-SFED boundaries: static block vs.\ dissipative GD; classical $g^{(2)}(0)\ge 1$ bound & \texttt{Bridge} & Static block ($\delta S_5=0$) does not represent dissipative GD; classical SGD/Langevin noise ($I\ge 0$) obeys $g^{(2)}(0)=1+\mathrm{Var}(I)/\langle I\rangle^2\ge 1$ (Prop.~\ref{prop:nogo_g2})~\cite{kayadan2026foliation5d}. \\
     \bottomrule
   \end{tabular}
 \end{table*}
@@ -108,16 +105,13 @@ To address both problems, we use a strict \textbf{four-tier epistemic verificati
 We make four contributions:
 \begin{enumerate}
   \item \textbf{Machine-Checked Optimization Geometry (Section~\ref{sec:formal}):} We formalize 57 theorems across five Lean~4 modules. They prove exact invariants for magnetic skew-symmetric drift, Cayley rotations, St\"ormer--Verlet and Conformal Symplectic Leapfrog integrators, ReLU scale-gauge Noether dynamics, Fermionic Gram determinants, and foliation-lapse Cholesky preconditioners. We pair each theorem with explicit mathematical caveats that identify its discrete failure modes.
-  \item \textbf{Structural Bridges and Epistemic Boundaries (Section~\ref{sec:bridges}):} We map exact shared algebra between optimization geometry and 11D Foliation Unification~\cite{kayadan2026foliation11d}. We clarify why 5D-SFED's static reversible block~\cite{kayadan2026foliation5d} cannot represent dissipative training, and we prove that classical SGD or Langevin noise cannot cross the quantum antibunching boundary $g^{(2)}(0) < 1$.
+  \item \textbf{Structural Bridges and Mathematical Boundaries (Section~\ref{sec:bridges}):} We map exact shared algebra between optimization geometry and 11D Foliation Unification~\cite{kayadan2026foliation11d}. We contrast 5D-SFED's static reversible block~\cite{kayadan2026foliation5d} with dissipative training, and we prove that classical SGD or Langevin dynamics obey the coherence lower bound $g^{(2)}(0) \ge 1$.
   \item \textbf{Operator Library and Six-Suite Benchmarks (Section~\ref{sec:experiments}):} We implement invariant-preserving PyTorch operators and evaluate them across six multi-seed suites. Each suite includes targeted ablations, such as cap-matched gradient clipping vs.\ smooth foliation lapse, UV bilinear vs.\ Wilsonian IR coarse-graining, and Switch load balancing vs.\ normalized Slater repulsion.
   \item \textbf{Open Reproducibility:} All Lean~4 proofs, double-precision invariant unit tests, and GPU benchmark runners are archived so that every numerical claim traces directly to a verified script or theorem identifier.
 \end{enumerate}
 
 \section{Related Work}
 \label{sec:related}
-
-\subsection{Neural-Network Analogies in Theoretical Physics}
-Vanchurin~\cite{vanchurin2020world,vanchurin2021quantum,vanchurin2024emergent} and Katsnelson, Vanchurin, and Westerhout~\cite{katsnelson2022emergent} explored analogies between trainable neural networks, statistical mechanics, emergent scale invariance, and quantum gravity. Those proposals are useful as physical speculation, but they often blur heuristic correspondence with formal equivalence. By contrast, our companion papers on 5D-SFED~\cite{kayadan2026foliation5d} and 11D Foliation-Preserving Unification~\cite{kayadan2026foliation11d} enforce explicit verification ledgers that separate Lean~4 proofs from assumptions and conjectures. This study applies the same discipline directly to optimization geometry in machine learning.
 
 \subsection{Non-Reversible Skew-Symmetric Drift and Langevin Sampling}
 Adding a skew-symmetric drift $J\nabla L$ ($J^\top = -J$) to overdamped Langevin diffusions preserves the Gibbs stationary distribution whenever $\mathrm{div}(J\nabla L) = 0$. It also strictly reduces asymptotic variance and spectral mixing time. Leli\`evre, Nier, and Pavliotis~\cite{lelievre2013optimal} characterized optimal non-reversible linear drifts for Gaussian diffusions, and Rey-Bellet and Spiliopoulos~\cite{reybellet2016improving} proved large-deviation improvements for general non-reversible samplers. In optimization and sampling, Futami \emph{et al.}~\cite{futami2021skew,futami2021accelerated} studied skew-symmetrically perturbed gradient flows and accelerated diffusion samplers, and Zhang, Marzouk, and Spiliopoulos~\cite{zhang2022geometry} introduced geometry-informed irreversible perturbations. Our formalization machine-checks zero work, exact step-norm inflation $\|(I+\gamma J)g\|^2 = \|g\|^2 + \gamma^2\|Jg\|^2$, and orthogonal Cayley rotation $R_\alpha = (I-\alpha J)^{-1}(I+\alpha J)$ for velocity-Lorentz momentum updates. Our experiments directly compare explicit Euler instability against exact Cayley stability.
@@ -313,10 +307,10 @@ Let $\iota$ be finite and $c > 0$. Define the foliation lapse $N(g) = (1 + c\|g\
 Since $\|g\|^2 \ge 0$ and $c > 0$, $1 + c\|g\|^2 \ge 1 > 0$. This gives $0 < N(g) \le 1$ and $c\|g\|^2 < 1 + c\|g\|^2$, hence $\|g\|^2/(1+c\|g\|^2) < 1/c$. Invertibility of $L$ implies injectivity of $L^\top$, so $\langle g, LL^\top g\rangle = \|L^\top g\|^2 > 0$ for $g \neq 0$. Substituting $L^\top g$ into part~(1) yields part~(3). All 12 statements are machine-checked in \texttt{FoliationPrecond.lean}.
 \end{proof}
 
-\section{Structural Bridges and Epistemic Boundaries with 11D and 5D-SFED}
+\section{Structural Bridges and Mathematical Boundaries with 11D and 5D-SFED}
 \label{sec:bridges}
 
-We audit the exact mathematical bridges and hard no-go boundaries connecting the operators of Section~\ref{sec:formal} to our companion 11D Foliation-Preserving Unification~\cite{kayadan2026foliation11d} and 5D-SFED~\cite{kayadan2026foliation5d} studies.
+We audit the exact algebraic bridges and structural boundaries connecting the operators of Section~\ref{sec:formal} to our companion 11D Foliation-Preserving Unification~\cite{kayadan2026foliation11d} and 5D-SFED~\cite{kayadan2026foliation5d} studies.
 
 \subsection{Four Exact Structural Bridges to 11D Foliation Unification}
 \label{subsec:bridge_11d}
@@ -328,17 +322,17 @@ We audit the exact mathematical bridges and hard no-go boundaries connecting the
   \item \textbf{Scale Non-Identifiability and Anti-Collapse Heads:} Two further structural matches connect 11D discovery to our framework. First, global coordinate rescaling $(r, r_s) \mapsto (\kappa r, \kappa r_s)$ in Ref.~\cite[Thm.~6(3)]{kayadan2026foliation11d} leaves dimensionless trajectory ratios invariant, mirroring the weight-space scale-gauge orbit $(cW_1, c^{-1}W_2)$ of Theorem~\ref{thm:gauge}. Second, the Barlow-Twins invariant head of Ref.~\cite[Sec.~4.2]{kayadan2026foliation11d} serves the same anti-collapse function as our Fermionic Slater log-det regularizer (Theorem~\ref{thm:fermionic}).
 \end{enumerate}
 
-\subsection{Two Hard Epistemic Boundaries with 5D-SFED}
+\subsection{Two Mathematical Boundaries with 5D-SFED}
 \label{subsec:boundary_5d}
 
 Two structural boundaries separate 5D-SFED~\cite{kayadan2026foliation5d} from machine-learning optimization:
 
 \begin{enumerate}
-  \item \textbf{Static Reversible Block vs.\ Dissipative Gradient Descent:} In 5D-SFED~\cite[Eq.~(4), Prop.~3, Assump.~3]{kayadan2026foliation5d}, the 5D field equation $\Box_5 A^B = \mu_5 J^B_{\mathrm{brane}}$ ($\epsilon_w = -1$) is a timeless global boundary-value constraint. Cross-section areas obey exact palindrome reversal $A(\lambda) = \pi(R^2 - \lambda^2)$ under $\lambda \mapsto -\lambda$, and the thermodynamic arrow comes from global boundary conditions rather than $\mathrm{sgn}(d\lambda)$. This conflicts with depicting active, irreversible, dissipative gradient descent as foliation traversal of a static block. Mathematically, a 5D-SFED static configuration can match only an \emph{already-stationary variational extremum} ($\delta S_5 = 0$) read out slice by slice, or an undamped time-reversible symplectic flow ($\det DF = 1$, Theorem~\ref{thm:symplectic}(1)). It never matches dissipative loss minimization.
-  \item \textbf{Refutation of the Classical-SGD $g^{(2)}(0)$ Fallacy:} Informal physics-ML analogies occasionally suggest that replacing deterministic gradient descent with classical noise (Langevin dynamics or high-temperature SGD) could cross the quantum-optical no-go boundary in 5D-SFED~\cite[Prop.~1]{kayadan2026foliation5d}. Proposition~\ref{prop:nogo_g2} refutes this claim.
+  \item \textbf{Static Reversible Block vs.\ Dissipative Gradient Descent:} In 5D-SFED~\cite[Eq.~(4), Prop.~3, Assump.~3]{kayadan2026foliation5d}, the 5D field equation $\Box_5 A^B = \mu_5 J^B_{\mathrm{brane}}$ ($\epsilon_w = -1$) is a timeless global boundary-value constraint. Cross-section areas obey exact palindrome reversal $A(\lambda) = \pi(R^2 - \lambda^2)$ under $\lambda \mapsto -\lambda$, and the thermodynamic arrow comes from global boundary conditions rather than $\mathrm{sgn}(d\lambda)$. A 5D-SFED static configuration therefore corresponds only to an \emph{already-stationary variational extremum} ($\delta S_5 = 0$) read out slice by slice, or to an undamped time-reversible symplectic flow ($\det DF = 1$, Theorem~\ref{thm:symplectic}(1)). It does not represent irreversible, dissipative loss minimization.
+  \item \textbf{Classical Coherence Bound ($g^{(2)}(0) \ge 1$):} In 5D-SFED~\cite[Prop.~1]{kayadan2026foliation5d}, sub-Poissonian antibunching ($g^{(2)}(0) < 1$) separates classical field ensembles from quantized states. Proposition~\ref{prop:nogo_g2} establishes that classical stochasticity from finite-temperature Langevin dynamics or minibatch SGD cannot cross this threshold.
 \end{enumerate}
 
-\begin{proposition}[Classical Stochasticity Cannot Cross $g^{(2)}(0) \ge 1$]
+\begin{proposition}[Classical Stochasticity Obeys $g^{(2)}(0) \ge 1$]
 \label{prop:nogo_g2}
 Let $I(\omega) \ge 0$ be any nonnegative random intensity observable driven by classical stochasticity (including finite-temperature Langevin diffusion, minibatch SGD noise, or classical ensemble averaging over nonnegative fields) with $0 < \mathbb{E}[I] < \infty$ and $\mathbb{E}[I^2] < \infty$. Then the zero-delay second-order coherence satisfies
 \begin{equation}
@@ -351,12 +345,7 @@ Let $I(\omega) \ge 0$ be any nonnegative random intensity observable driven by c
 By definition of variance, $\mathrm{Var}(I) = \mathbb{E}[I^2] - \mathbb{E}[I]^2 \ge 0$ for any real-valued (and in particular nonnegative) random variable $I$ on a classical probability space. Dividing by $\mathbb{E}[I]^2 > 0$ yields Eq.~\eqref{eq:g2_nogo}.
 \end{proof}
 
-Adding classical SGD or Langevin noise therefore preserves or raises $g^{(2)}(0)$ above unity (thermal bunching). Reaching sub-Poissonian single-photon antibunching ($g^{(2)}(0) < 1$, and $g^{(2)}(0) = 0$ for a Fock state $|1\rangle$) requires non-classical Hilbert-space quantization (non-commuting operators or negative Glauber--Sudarshan $P$-functions)~\cite{kayadan2026foliation5d}, never classical stochastic optimization.
-
-\subsection{Strictly Heuristic Cosmological Analogies}
-\label{subsec:heuristic}
-
-We classify the following recurring analogies strictly in the \texttt{Heuristic} tier (Table~\ref{tab:epistemic_ledger}): equating gravity with gradient descent, cosmic evolution with ``a universe mid-training,'' heat death with optimization convergence, stars or galaxies with local minima, the cosmic web with saddle points, black holes with mode collapse, dark energy with regularization or noise, discrete gradient packets $\Delta\theta_t$ with bosons, and the Principle of Least Action ($\delta S = 0$, whose physical trajectories are generically \emph{saddle} points) with loss minimization. Likewise, although the local quadratic Hessian spectrum around a neural minimum loosely resembles mass-squared curvature in scalar field theory, equating SGD sharpness with the physical Higgs mass is purely metaphorical. None of these analogies is claimed as derived physics in this paper.
+Adding classical SGD or Langevin noise therefore preserves or raises $g^{(2)}(0)$ above unity (thermal bunching). Reaching sub-Poissonian single-photon antibunching ($g^{(2)}(0) < 1$, and $g^{(2)}(0) = 0$ for a Fock state $|1\rangle$) requires non-classical Hilbert-space quantization (non-commuting operators or negative Glauber--Sudarshan $P$-functions)~\cite{kayadan2026foliation5d}, not classical stochastic optimization.
 
 \section{Experimental Methodology and Benchmark Design}
 \label{sec:experiments}
@@ -708,7 +697,7 @@ Across 186 optimizer-dynamics arm-groups and 677 structural-geometry runs, our a
     (vi)~\emph{Gauge-invariant pruning}, where bilinear RG scores survive extreme scale distortion ($84.4\%$ vs.\ $10.0\%$ magnitude collapse at $70\%$ sparsity, Suite~6C).
   \item \textbf{Negative Findings and Where Standard Baselines Win:}
     (i)~Coordinate-blind fixed-block skew $J$ hurts deterministic momentum on narrow ravines and CIFAR-10 (Suite~1B/1C). Gradient-aligned Cayley adds $3.4\times$ wall-clock overhead for a modest $+0.28\%$ CIFAR-10 gain.
-    (ii)~At well-tuned moderate learning rates, \texttt{AdamW} remains stronger in raw accuracy on separable quadratics (2A) and Fashion-MNIST (2B), and faster on well-behaved neural tasks (the Suite~3B $c=0$ ablation shows mild damping from $N(g)<1$ at benign LR).
+    (ii)~At well-tuned moderate learning rates, \texttt{AdamW} remains stronger in raw accuracy on smooth convex quadratics (2A) and Fashion-MNIST (2B), and faster on well-behaved neural tasks (the Suite~3B $c=0$ ablation shows mild damping from $N(g)<1$ at benign LR).
     (iii)~On LayerNorm ConvNets, radial gauge constraints can increase direct LMC fork variance (Suite~4B). On short 450-step MoE runs, Slater repulsion's validation-loss improvement sits within roughly $1\sigma$ at $2\text{--}4\times$ wall-clock cost (Suite~5).
     (iv)~On normalized ConvNets under global pruning, $\mathcal{O}(1/(H_\ell W_\ell))$ conv gradient scaling breaks global bilinear RG scores. Simple \texttt{magnitude} pruning remains strongest globally unless thresholding is applied layer-wise (Suite~6B).
 \end{enumerate}
@@ -717,7 +706,7 @@ Across 186 optimizer-dynamics arm-groups and 677 structural-geometry runs, our a
 Four limitations bound this study. First, dense Cholesky preconditioning scales as $\mathcal{O}(d^2\text{--}d^3)$ and requires Kronecker or low-rank factorization for billion-parameter networks. Second, our benchmarks test small-to-medium vision, physics-discovery, and character-level MoE models rather than frontier-scale pretraining. Third, continuous gauge-fixing operators must match each architecture's exact symmetry group because residual skips and normalization layers alter the symmetry algebra. Fourth, class-ordered spectral coarse-graining is a supervised operational proxy for Wilsonian RG rather than an exact field-theoretic flow.
 
 \subsection{Conclusion}
-Physics-informed optimization geometry works best when stripped of loose cosmological rhetoric and tested under dual discipline: formal proof of exact invariants and ablation-controlled empirical measurement. We pair a 57-theorem Lean~4 library with explicit 11D and 5D epistemic boundaries, including the refutation of the classical-SGD $g^{(2)}(0)$ fallacy, and six multi-seed GPU suites that report gains, overheads, and negative results alike. Together, these artifacts provide a reproducible template for separating provable geometric structure from speculative physical analogy.
+Physics-informed optimization geometry delivers concrete algorithmic value when paired with formal verification and ablation-controlled empirical testing. This work combines a 57-theorem Lean~4 library, exact 11D structural bridges, explicit 5D-SFED mathematical boundaries (including the classical coherence bound $g^{(2)}(0) \ge 1$), and six multi-seed GPU benchmark suites that report gains, overheads, and negative results alike. Together, these components establish a reproducible methodology for auditing geometric optimization operators.
 
 \section*{Acknowledgments}
 All Lean~4 proofs (\texttt{CosmicLossGeometry}) and numerical/GPU verification scripts are archived alongside this manuscript for full reproducibility.
