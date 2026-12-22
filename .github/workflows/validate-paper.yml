@@ -1,0 +1,27 @@
+name: Validate Paper
+
+on:
+  pull_request:
+    paths:
+      - "papers/**"
+      - ".github/workflows/validate-paper.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    strategy:
+      fail-fast: false
+      matrix:
+        paper_dir:
+          - papers/antarctica-mu-hypothesis
+          - papers/foliation-light-5d-sfed
+          - papers/foliation-unification-11d
+    uses: mujakayadan/portfolio/.github/workflows/validate-paper-reusable.yml@main
+    with:
+      paper_dir: ${{ matrix.paper_dir }}
+      tex_file: main.tex
+      bib_file: refs.bib
+      figure_dir: figures
