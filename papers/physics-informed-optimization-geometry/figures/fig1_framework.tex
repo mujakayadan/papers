@@ -1,0 +1,168 @@
+\documentclass[tikz,border=10pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+\definecolor{heurBg}{HTML}{FEF3C7}
+\definecolor{heurEdge}{HTML}{B45309}
+\definecolor{formBg}{HTML}{DCE8F7}
+\definecolor{formEdge}{HTML}{1E4E8C}
+\definecolor{empBg}{HTML}{E2EFDA}
+\definecolor{empEdge}{HTML}{2E6B1E}
+\definecolor{bridgeBg}{HTML}{EDE7F6}
+\definecolor{bridgeEdge}{HTML}{5B2C8A}
+\definecolor{nogoBg}{HTML}{FDE8E8}
+\definecolor{nogoEdge}{HTML}{A61C1C}
+
+\begin{document}
+\begin{tikzpicture}[
+  >=Stealth,
+  font=\small,
+  badge/.style={draw, rounded corners=4pt, align=center, inner sep=5pt, thick, text width=2.35cm, font=\scriptsize},
+  modbox/.style={draw, rounded corners=3pt, align=center, inner sep=4.5pt, font=\scriptsize, text width=2.82cm, minimum height=1.35cm},
+  widebox/.style={draw, rounded corners=4pt, align=center, inner sep=6pt, thick},
+  arr/.style={->, thick, black!65},
+  darr/.style={->, thick, dashed, bridgeEdge!85}
+]
+
+% ============================================================
+% ROW 2 FIRST (anchors exact horizontal span x = 0 .. 16.58cm)
+% ============================================================
+\node[modbox, draw=formEdge, fill=formBg!80!white, anchor=west] (f1) at (0, 4.35) {
+  \textbf{\texttt{Magnetic} (13)}\\[2pt]
+  $\langle v, Jv\rangle = 0$\\
+  $\|R_\alpha v\| = \|v\|$
+};
+\node[modbox, draw=formEdge, fill=formBg!80!white, right=0.22cm of f1] (f2) {
+  \textbf{\texttt{Symplectic} (13)}\\[2pt]
+  $\det(DF_{\mathrm{KDK}}) = 1$\\
+  $\det(DF_{\mathrm{CSL}}) = e^{-\gamma h}$
+};
+\node[modbox, draw=formEdge, fill=formBg!80!white, right=0.22cm of f2] (f3) {
+  \textbf{\texttt{Gauge} (10)}\\[2pt]
+  AM--GM $c^*$ min\\
+  $\|W_1\|^2{-}\|W_2\|^2=\mathrm{const}$
+};
+\node[modbox, draw=formEdge, fill=formBg!80!white, right=0.22cm of f3] (f4) {
+  \textbf{\texttt{Fermionic} (9)}\\[2pt]
+  $0 \le \det G(\hat{H}) \le 1$\\
+  $=1 \Leftrightarrow \perp$, $=0 \Leftrightarrow \mathrm{dep.}$
+};
+\node[modbox, draw=formEdge, fill=formBg!80!white, right=0.22cm of f4] (f5) {
+  \textbf{\texttt{FoliationPrecond} (12)}\\[2pt]
+  $\|N(g)g\|^2 < 1/c$\\
+  $P = LL^\top \succ 0$
+};
+
+\node[badge, draw=formEdge, fill=formBg, minimum height=1.35cm, anchor=west] (b1) at (-2.95, 4.35) {
+  \textbf{\color{formEdge}Tier 1}\\[1pt]
+  \texttt{Formal}\\[1pt]
+  \tiny Lean~4.36 (57 thms)\\
+  \tiny 0 \texttt{sorry}
+};
+
+% ============================================================
+% TITLE (centered over full diagram width [-2.95 .. 16.58])
+% ============================================================
+\node[font=\bfseries\normalsize, anchor=center] at (6.82, 7.65)
+  {Four-Tier Epistemic Architecture: From Physics Intuition to Machine-Checked Invariants \& Falsifiable Benchmarks};
+
+% ============================================================
+% ROW 1: TIER 4 (HEURISTIC MOTIVATION, flush with f1..f5)
+% ============================================================
+\node[badge, draw=heurEdge, fill=heurBg, minimum height=1.30cm, anchor=west] (b4) at (-2.95, 6.45) {
+  \textbf{\color{heurEdge}Tier 4}\\[1pt]
+  \texttt{Heuristic}\\[1pt]
+  \tiny Motivation only
+};
+
+\node[widebox, draw=heurEdge, fill=heurBg!70!white, anchor=west, text width=16.15cm, minimum height=1.30cm] (heur) at (0, 6.45) {
+  \textbf{\color{heurEdge}\footnotesize Physical \& Cosmological Intuition (Heuristic Motivation Only, Never Derived Physics)}\\[3pt]
+  \scriptsize
+  Lorentz force $\mathbf{v}\times\mathbf{B}$ \quad$\cdot$\quad
+  Hamiltonian phase space \quad$\cdot$\quad
+  Gauge redundancy\\[1pt]
+  Pauli exclusion \quad$\cdot$\quad
+  Foliation lapse $N(r)$ \quad$\cdot$\quad
+  Wilsonian RG coarse-graining
+};
+
+% Clean arrows Row 1 -> Row 2
+\foreach \n in {f1,f2,f3,f4,f5} {
+  \draw[arr, heurEdge!85] (\n.north |- heur.south) -- (\n.north);
+}
+
+% ============================================================
+% ROW 3: TIER 2 (EMPIRICAL MULTI-SEED GPU BENCHMARKS)
+% ============================================================
+\node[badge, draw=empEdge, fill=empBg, minimum height=1.35cm, anchor=west] (b2) at (-2.95, 2.20) {
+  \textbf{\color{empEdge}Tier 2}\\[1pt]
+  \texttt{Empirical}\\[1pt]
+  \tiny 6 PyTorch Suites\\
+  \tiny Multi-seed RTX~5070
+};
+
+\node[modbox, draw=empEdge, fill=empBg!80!white, anchor=west] (e1) at (0, 2.20) {
+  \textbf{Suite 1: Magnetic}\\[2pt]
+  Non-rev.\ Langevin,\\
+  Cayley SGD/AdamW
+};
+\node[modbox, draw=empEdge, fill=empBg!80!white, right=0.22cm of e1] (e2) {
+  \textbf{Suite 2: CSL/FLASO}\\[2pt]
+  $1\times$--$8\times$ LR sweep,\\
+  Clip/Lapse ablations
+};
+\node[modbox, draw=empEdge, fill=empBg!80!white, right=0.22cm of e2] (e3) {
+  \textbf{Suite 4: Gauge-Fix}\\[2pt]
+  Coulomb/Orbit proj.,\\
+  LMC \& Re-Basin
+};
+\node[modbox, draw=empEdge, fill=empBg!80!white, right=0.22cm of e3] (e4) {
+  \textbf{Suite 5: Fermionic}\\[2pt]
+  Slater MoE \& Attn,\\
+  vs.\ Switch LB
+};
+\node[modbox, draw=empEdge, fill=empBg!80!white, right=0.22cm of e4] (e5) {
+  \textbf{Suites 3 \& 6}\\[2pt]
+  11D Cholesky-Lapse\\
+  \& RG Spectral Prune
+};
+
+% Clean arrows Row 2 -> Row 3
+\foreach \i in {1,2,3,4,5} {
+  \draw[arr, formEdge!85] (f\i.south) -- (e\i.north);
+}
+
+% ============================================================
+% ROW 4: TIER 3 (11D BRIDGES & 5D-SFED NO-GO BOUNDARIES, equal height, flush)
+% ============================================================
+\node[badge, draw=bridgeEdge, fill=bridgeBg, minimum height=2.05cm, anchor=north west] (b3) at (-2.95, 0.78) {
+  \textbf{\color{bridgeEdge}Tier 3}\\[1pt]
+  \texttt{Bridge /}\\
+  \texttt{Boundary}\\[1pt]
+  \tiny 11D \& 5D-SFED
+};
+
+\node[widebox, draw=bridgeEdge, fill=bridgeBg!75!white, anchor=north west, text width=7.78cm, minimum height=2.05cm, align=left] (b11) at (0, 0.78) {
+  {\centering\textbf{\color{bridgeEdge}\footnotesize Exact Structural Bridges to 11D Unification}\par}\vspace{3pt}
+  \raggedright\scriptsize
+  $\bullet$\;Lapse $N(r){=}\sqrt{1{-}r_s/r}$ $\leftrightarrow$ $N(g){=}(1{+}c\|g\|^2)^{-1/2}$\\[2pt]
+  $\bullet$\;Kinetic metric $M(q){=}LL^\top{\succ}0$ $\leftrightarrow$ Cholesky $P{=}LL^\top$\\[2pt]
+  $\bullet$\;Scale symmetry $(r,r_s){\mapsto}(\kappa r,\kappa r_s)$ \& Barlow-Twins head
+};
+
+\node[widebox, draw=nogoEdge, fill=nogoBg!75!white, anchor=north west, text width=7.78cm, minimum height=2.05cm, align=left] (b5) at (8.38, 0.78) {
+  {\centering\textbf{\color{nogoEdge}\footnotesize Hard Epistemic Boundaries from 5D-SFED}\par}\vspace{3pt}
+  \raggedright\scriptsize
+  $\bullet$\;Static block ($\delta S_5{=}0$) \& palindrome $A(\lambda)$ $\neq$ dissipative GD\\[2pt]
+  $\bullet$\;\textbf{No-Go Refutation:} Classical SGD/Langevin noise ($I{\ge}0$)\\
+  \hspace{0.7em}obeys $g^{(2)}(0)=1+\mathrm{Var}(I)/\langle I\rangle^2 \ge 1$ (never $g^{(2)}(0)<1$)
+};
+
+% Clean dashed bridge connectors Row 3 -> Row 4
+\draw[darr] (e2.south) -- (e2.south |- b11.north);
+\draw[darr] (e3.south) -- ++(0,-0.32) -| ([xshift=-0.85cm]b11.north east);
+\draw[darr, nogoEdge!85] (e4.south) -- (e4.south |- b5.north);
+\draw[darr, nogoEdge!85] (e5.south) -- (e5.south |- b5.north);
+
+\end{tikzpicture}
+\end{document}

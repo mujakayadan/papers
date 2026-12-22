@@ -11,6 +11,7 @@ on:
           - antarctica-mu-hypothesis
           - foliation-light-5d-sfed
           - foliation-unification-11d
+          - physics-informed-optimization-geometry
       sandbox:
         description: "Use sandbox.zenodo.org"
         required: false

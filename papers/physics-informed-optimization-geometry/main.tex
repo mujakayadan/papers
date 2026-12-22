@@ -1,0 +1,727 @@
+\documentclass[11pt,twocolumn]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
+\usepackage[backend=biber,style=numeric,sorting=none]{biblatex}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\setlength{\textwidth}{7.0in}
+\setlength{\textheight}{9.2in}
+\setlength{\oddsidemargin}{-0.25in}
+\setlength{\evensidemargin}{-0.25in}
+\setlength{\topmargin}{-0.55in}
+\setlength{\columnsep}{0.25in}
+
+\addbibresource{refs.bib}
+
+\makeatletter
+\def\@opargbegintheorem#1#2#3{\trivlist\item[]{\bfseries #1\ #2\ (#3)}\ \itshape}
+\makeatother
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{conjecture}{Conjecture}
+\newtheorem{assumption}{Assumption}
+\newtheorem{observation}{Observational Bound}
+\newtheorem{remark}{Remark}
+\newenvironment{proof}[1][Proof]{\par\noindent\textit{#1.}\ }{\hfill$\square$\par\medskip}
+
+\title{\textbf{Physics-Informed Optimization Geometry: Machine-Checked Invariants, Symplectic-Foliation Dynamics, and Empirical Benchmarks}}
+
+\author{Muja Kayadan}
+\date{\today \quad DOI: \texttt{10.5281/zenodo.25536965}}
+
+\begin{document}
+
+\twocolumn[
+\begin{@twocolumnfalse}
+\maketitle
+\begin{abstract}
+Physical analogies often inspire neural network optimizers and regularizers, including Lorentz forces, symplectic phase space, gauge symmetry, Pauli exclusion, foliation lapse, and renormalization. Informal analogies frequently mix provable geometric invariants, empirical trade-offs, exact physical correspondences, and loose metaphors. We audit physics-informed optimization geometry under a four-tier epistemic ledger (\texttt{Formal}, \texttt{Empirical}, \texttt{Bridge}, \texttt{Heuristic}). First, we build a Lean~4 + Mathlib library (\texttt{CosmicLossGeometry}, 57 public theorems across five modules, zero \texttt{sorry}, standard axioms only). It formalizes skew-symmetric magnetic operators ($J^\top=-J$) and orthogonal Cayley rotations, exact Fr\'echet Jacobians for St\"ormer--Verlet ($\det=1$) and Conformal Symplectic Leapfrog ($\det=e^{-\gamma h}$), ReLU scale-gauge invariance with balanced-norm AM--GM optimality and continuous Noether conservation ($\|W_1\|_F^2-\|W_2\|_F^2=\mathrm{const}$), unit-sphere Gram-determinant bounds ($0\le\det G\le 1$), and foliation lapse throttling $N(g)=(1+c\|g\|^2)^{-1/2}$ ($\|N(g)g\|^2<1/c$) paired with Cholesky SPD preconditioning $P=LL^\top\succ 0$. Second, we map exact structural bridges to 11D Foliation-Preserving Unification and prove hard epistemic boundaries with 5D-SFED, including a proof that classical Langevin or SGD noise cannot cross the Cauchy--Schwarz antibunching bound $g^{(2)}(0)\ge 1$. Third, six multi-seed PyTorch suites with factorial ablations separate measured gains from negative findings. Non-reversible Langevin reduces 20D equilibration steps by $12.0\times$ and IACT by $5.7\times$. Gradient-aligned Cayley momentum beats SGD+Momentum on ravines, lowers CIFAR-10 $\lambda_{\max}$ by $21.4\%$, and prevents the $100\%$ explicit-Euler blow-up at high $\alpha$. At $8\times$ super-critical LR, FLASO holds $0\%$ divergence (vs.\ $100\%$ for Heavy-Ball, Nesterov, and CSL, and $33\%$ for clipping on Fashion-MNIST), leads all six CIFAR-10 arms ($70.52\%$ vs.\ $63.54\%$ AdamW), and cuts Hessian trace by $2.3\text{--}4.4\times$. Cholesky-Lapse cuts 11D metric-discovery steps by $20\text{--}200\times$ and OOD neural error by $4.2\times$ relative to Adam. Coulomb gauge fixing rescues imbalanced SGD ($23.5\%\to 88.3\%$), raises pure-ReLU CIFAR-10 accuracy by $+2.0\text{--}2.7\%$ ($17\times$ less orbit drift), and removes $100\%$ of artificial gauge-drifted LMC barriers post hoc. Normalized Slater repulsion lowers MoE expert cosine by $3.5\times$ ($\mathrm{eRank}=7.99/8.0$) and attention cosine by $1.8\times$. Scale-gauge-invariant RG pruning survives extreme gauge distortion ($84.4\%$ vs.\ $10.0\%$ magnitude collapse at $70\%$ sparsity), while exposing an $\mathcal{O}(1/(H_\ell W_\ell))$ ConvNet scaling pitfall that layer-wise thresholding fixes.
+\end{abstract}
+\vspace{1.2em}
+\end{@twocolumnfalse}
+]
+
+\section{Introduction}
+\label{sec:intro}
+
+Deep neural network optimization shares formal mathematical structure with classical and statistical physics. Active research areas include non-reversible phase-space flows~\cite{lelievre2013optimal,futami2021skew}, conformal symplectic integration~\cite{franca2020conformal,franca2021dissipative}, continuous gauge redundancies and Noether charges~\cite{tanaka2021noether,zhao2026symmetry}, determinantal repulsion~\cite{kulesza2012determinantal}, Riemannian metric preconditioning~\cite{amari1996neural,pascanu2013revisiting}, and multi-scale coarse-graining~\cite{li2018neuralrg,kochjanusz2018mutual}. Some authors have also proposed neural-network analogies for emergent field theory and quantum gravity~\cite{vanchurin2020world,vanchurin2021quantum,vanchurin2024emergent,katsnelson2022emergent}.
+
+Physical intuition is a useful source of optimization operators, but unexamined analogies create two recurring problems:
+\begin{enumerate}
+  \item \emph{Hidden Discrete Failure Modes:} A naive discrete version of a continuous physical law can invert its intended behavior. Explicit Euler Lorentz velocity updates inflate $\|v\|^2$ by $(1+\alpha^2)$ per step. Unnormalized Slater log-determinant penalties $-\log\det(H^\top H + \epsilon I)$ push $\|h_i\|\to\infty$ instead of enforcing orthogonality. Symplectic area preservation $\det(DF) = 1$ does \emph{not} prevent blow-up beyond the linear stability window $h\sqrt{\mu} > 2$. Gauge fixing across residual skips or normalization layers silently alters the network function $f_\theta(x)$.
+  \item \emph{Epistemic Category Errors:} Treating heuristic cosmological metaphors as derived physics weakens scientific clarity. Common examples include equating gravitational attraction with gradient descent, or conflating the Principle of Least Action ($\delta S = 0$, whose physical solutions are generically \emph{saddle} points) with loss minimization. More concretely, classical noise from high-temperature SGD or Langevin diffusion cannot violate classical quantum-optical inequalities such as $g^{(2)}(0) \ge 1$.
+\end{enumerate}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/fig1_framework.pdf}
+  \caption{Four-tier epistemic architecture separating heuristic physical motivation (Tier~4, amber), machine-checked Lean~4 invariants across 57 theorems in five modules (Tier~1, blue), falsifiable multi-seed PyTorch benchmarks (Tier~2, green), and exact structural bridges alongside hard no-go boundaries with 11D Foliation-Preserving Unification~\cite{kayadan2026foliation11d} and 5D-SFED~\cite{kayadan2026foliation5d} (Tier~3, purple/red).}
+  \label{fig:framework}
+\end{figure*}
+
+To address both problems, we use a strict \textbf{four-tier epistemic verification ledger} (Fig.~\ref{fig:framework} and Table~\ref{tab:epistemic_ledger}). This extends the verification structure of our companion 5D Static Foliation Electrodynamics (5D-SFED)~\cite{kayadan2026foliation5d} and 11D Foliation-Preserving Unification~\cite{kayadan2026foliation11d} papers:
+\begin{itemize}
+  \item \texttt{Formal}: Algebraic, spectral, and differential invariants machine-checked in Lean~4.36 + Mathlib (57 public theorems across 5 modules, zero \texttt{sorry}, standard foundations only).
+  \item \texttt{Empirical}: Falsifiable algorithmic hypotheses tested in controlled multi-seed benchmarks with factorial ablations, Hessian sharpness diagnostics, and negative results reported explicitly.
+  \item \texttt{Bridge}: Exact structural correspondences and proven no-go boundaries connecting optimization operators to 11D Foliation Unification~\cite{kayadan2026foliation11d} and 5D-SFED~\cite{kayadan2026foliation5d}.
+  \item \texttt{Heuristic}: Speculative cosmological or physical analogies kept solely as background motivation and barred from mathematical or physical claims.
+\end{itemize}
+
+\begin{table*}[tp]
+  \centering
+  \caption{Four-tier epistemic claim-status ledger separating machine-checked Lean~4 invariants, falsifiable empirical ML benchmarks, exact 11D/5D structural bridges and boundaries, and strictly heuristic analogies.}
+  \label{tab:epistemic_ledger}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.10}
+  \begin{tabular}{@{}p{0.24\textwidth}lp{0.62\textwidth}@{}}
+    \toprule
+    Claim / Mechanism & Tier & Provenance, Scope, and Mandatory Caveats \\
+    \midrule
+    Skew-symmetric $J^\top=-J$ zero work, dissipation preservation, Cayley orthogonality (Thm.~\ref{thm:magnetic}) & \texttt{Formal} & Lean~4 \texttt{Magnetic.lean} (13 thms). Caveat: discrete Euler inflates step norm by $\gamma^2\|Jg\|^2$; Gibbs invariance requires constant $J$ (or $\nabla\cdot J$ drift correction). \\
+    Symplectic KDK/DKD $\det=1$ and Conformal Leapfrog $\det=e^{-\gamma h}$ (Thm.~\ref{thm:symplectic}) & \texttt{Formal} & Lean~4 \texttt{Symplectic.lean} (13 thms). Caveat: $\det=1$ does not prevent divergence for $h\sqrt{\mu} > 2$ (reciprocal real eigenvalues), motivating lapse throttling. \\
+    ReLU scale-gauge invariance, AM--GM $c^*$ minimality, continuous Noether law (Thm.~\ref{thm:gauge}) & \texttt{Formal} & Lean~4 \texttt{Gauge.lean} (10 thms). Caveat: discrete SGD drifts at $\mathcal{O}(\eta^2)$; Adam breaks equivariance without covariant moment rescaling; skip/LN layers change symmetry group. \\
+    Unit-ensemble Gram determinant $0\le\det G\le 1$, collapse/orthogonality iff (Thm.~\ref{thm:fermionic}) & \texttt{Formal} & Lean~4 \texttt{Fermionic.lean} (9 thms). Caveat: L2-normalization onto $\hat{H}$ is mandatory (unnormalized $-\log\det$ explodes $\|h_i\|$). For $k>d$, $\epsilon>0$ yields a tight frame. \\
+    Foliation lapse $N(g)\in(0,1]$, speed cap $\|N(g)g\|^2 < 1/c$, Cholesky $LL^\top\succ 0$ (Thm.~\ref{thm:foliation}) & \texttt{Formal} & Lean~4 \texttt{FoliationPrecond.lean} (12 thms). Caveat: exact dense Cholesky scales $\mathcal{O}(d^2\text{--}d^3)$, restricting full-matrix use to low/moderate-DOF scientific ML. \\
+    \midrule
+    Non-reversible Langevin IACT, Cayley/Magnetic SGD \& AdamW (Suite~1) & \texttt{Empirical} & Multi-seed 20D Gaussian, Rosenbrock/Saddle-Ravine, CIFAR-10 ResNet-9 (\texttt{exp1\_magnetic.py}). \\
+    CSL \& FLASO $1\times$--$8\times$ LR stability vs.\ Heavy-Ball + Clip/Lapse ablations (Suite~2) & \texttt{Empirical} & Multi-seed 100D quadratic, FMNIST ConvNet, CIFAR-10 No-BN ResConvNet with Hessian sharpness (\texttt{exp2\_symplectic\_flaso.py}). \\
+    11D Cholesky-Lapse metric discovery on Schwarzschild \& GP charts (Suite~3) & \texttt{Empirical} & 5-seed areal/GP basis and near-horizon neural SPD metric discovery (\texttt{exp3\_foliation\_bridge.py}). \\
+    Coulomb/Orbit gauge-fixing, imbalanced init rescue, LMC \& Re-Basin (Suite~4) & \texttt{Empirical} & Multi-seed FMNIST ReLU MLP \& CIFAR-10 pure-ReLU/LN ConvNet (\texttt{run\_gauge.py}). \\
+    Fermionic Slater log-det repulsion in Sparse Top-2 MoE \& Attention (Suite~5) & \texttt{Empirical} & Multi-seed TinyShakespeare MoE Transformer vs.\ Switch LB \& dual repulsion (\texttt{run\_fermionic\_moe.py}). \\
+    RG spectral relevance pruning vs.\ magnitude, Taylor, \& UV ablations (Suite~6) & \texttt{Empirical} & Multi-seed FMNIST/CIFAR-10 + gauge-imbalanced invariance test (\texttt{run\_rg\_pruning.py}). \\
+    \midrule
+    11D structural bridges: lapse $N(r)\leftrightarrow N(g)$, Cholesky $M=LL^\top$, scale symmetry & \texttt{Bridge} & Exact algebraic maps to 11D Prop.~2, Prop.~5, Thm.~6, Prop.~7~\cite{kayadan2026foliation11d}; $N(g)$ is a singularity-free analogue, not literal $N(r)$. \\
+    5D-SFED boundaries: static block vs.\ dissipative GD; classical $g^{(2)}(0)\ge 1$ no-go & \texttt{Bridge} & Proves classical SGD/Langevin noise ($I\ge 0$) raises $g^{(2)}(0)=1+\mathrm{Var}(I)/\langle I\rangle^2\ge 1$ and cannot cross quantum $g^{(2)}(0)<1$ (Prop.~\ref{prop:nogo_g2})~\cite{kayadan2026foliation5d}. \\
+    \midrule
+    Gravity = GD, cosmos mid-training, $\delta S=0$ = loss min, bosons = steps, Higgs = sharpness & \texttt{Heuristic} & Strictly non-physical intuition; $\delta S=0$ is generically a saddle point, not a minimum. Never claimed as derived physics. \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+We make four contributions:
+\begin{enumerate}
+  \item \textbf{Machine-Checked Optimization Geometry (Section~\ref{sec:formal}):} We formalize 57 theorems across five Lean~4 modules. They prove exact invariants for magnetic skew-symmetric drift, Cayley rotations, St\"ormer--Verlet and Conformal Symplectic Leapfrog integrators, ReLU scale-gauge Noether dynamics, Fermionic Gram determinants, and foliation-lapse Cholesky preconditioners. We pair each theorem with explicit mathematical caveats that identify its discrete failure modes.
+  \item \textbf{Structural Bridges and Epistemic Boundaries (Section~\ref{sec:bridges}):} We map exact shared algebra between optimization geometry and 11D Foliation Unification~\cite{kayadan2026foliation11d}. We clarify why 5D-SFED's static reversible block~\cite{kayadan2026foliation5d} cannot represent dissipative training, and we prove that classical SGD or Langevin noise cannot cross the quantum antibunching boundary $g^{(2)}(0) < 1$.
+  \item \textbf{Operator Library and Six-Suite Benchmarks (Section~\ref{sec:experiments}):} We implement invariant-preserving PyTorch operators and evaluate them across six multi-seed suites. Each suite includes targeted ablations, such as cap-matched gradient clipping vs.\ smooth foliation lapse, UV bilinear vs.\ Wilsonian IR coarse-graining, and Switch load balancing vs.\ normalized Slater repulsion.
+  \item \textbf{Open Reproducibility:} All Lean~4 proofs, double-precision invariant unit tests, and GPU benchmark runners are archived so that every numerical claim traces directly to a verified script or theorem identifier.
+\end{enumerate}
+
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Neural-Network Analogies in Theoretical Physics}
+Vanchurin~\cite{vanchurin2020world,vanchurin2021quantum,vanchurin2024emergent} and Katsnelson, Vanchurin, and Westerhout~\cite{katsnelson2022emergent} explored analogies between trainable neural networks, statistical mechanics, emergent scale invariance, and quantum gravity. Those proposals are useful as physical speculation, but they often blur heuristic correspondence with formal equivalence. By contrast, our companion papers on 5D-SFED~\cite{kayadan2026foliation5d} and 11D Foliation-Preserving Unification~\cite{kayadan2026foliation11d} enforce explicit verification ledgers that separate Lean~4 proofs from assumptions and conjectures. This study applies the same discipline directly to optimization geometry in machine learning.
+
+\subsection{Non-Reversible Skew-Symmetric Drift and Langevin Sampling}
+Adding a skew-symmetric drift $J\nabla L$ ($J^\top = -J$) to overdamped Langevin diffusions preserves the Gibbs stationary distribution whenever $\mathrm{div}(J\nabla L) = 0$. It also strictly reduces asymptotic variance and spectral mixing time. Leli\`evre, Nier, and Pavliotis~\cite{lelievre2013optimal} characterized optimal non-reversible linear drifts for Gaussian diffusions, and Rey-Bellet and Spiliopoulos~\cite{reybellet2016improving} proved large-deviation improvements for general non-reversible samplers. In optimization and sampling, Futami \emph{et al.}~\cite{futami2021skew,futami2021accelerated} studied skew-symmetrically perturbed gradient flows and accelerated diffusion samplers, and Zhang, Marzouk, and Spiliopoulos~\cite{zhang2022geometry} introduced geometry-informed irreversible perturbations. Our formalization machine-checks zero work, exact step-norm inflation $\|(I+\gamma J)g\|^2 = \|g\|^2 + \gamma^2\|Jg\|^2$, and orthogonal Cayley rotation $R_\alpha = (I-\alpha J)^{-1}(I+\alpha J)$ for velocity-Lorentz momentum updates. Our experiments directly compare explicit Euler instability against exact Cayley stability.
+
+\subsection{Symplectic and Hamiltonian Optimization}
+Viewing momentum methods as discretized dissipative Hamiltonian systems clarifies both acceleration and stability. Maddison \emph{et al.}~\cite{maddison2018hamiltonian} introduced Hamiltonian descent methods with general kinetic energies. Diakonikolas and Jordan~\cite{diakonikolas2021generalized} unified accelerated momentum methods through a Hamiltonian framework. Fran\c{c}a \emph{et al.}~\cite{franca2020conformal,franca2021dissipative} developed conformal symplectic and relativistic integrators that preserve damped phase-space geometry. Building on conformal symplectic splitting~\cite{franca2021dissipative}, we machine-check curvature-independent phase-space contraction ($\det = e^{-\gamma h}$) via Fr\'echet calculus in Lean~4. We then introduce \emph{FLASO}, which pairs Conformal Symplectic Leapfrog with the singularity-free foliation lapse $N(g) = (1+c\|g\|^2)^{-1/2}$ to control divergence past the $h\sqrt{\mu}<2$ linear stability edge.
+
+\subsection{Parameter-Space Symmetries, Noether Laws, and Mode Connectivity}
+Neural networks contain continuous and discrete parameter symmetries. Tanaka and Kunin~\cite{tanaka2021noether} derived Noether-like conservation laws for continuous gradient flow and analyzed how discretization and weight decay break them. Recent work has classified feedforward, residual, neural-ODE, and Transformer gauge symmetries~\cite{hashimoto2024unification,zhao2026symmetry,wang2026gauge}. For loss-landscape topology, Draxler \emph{et al.}~\cite{draxler2018barriers} found low-loss nonlinear paths between independently trained minima, and Ainsworth, Hayase, and Srinivasa~\cite{ainsworth2023gitrebasin} achieved linear mode connectivity modulo permutation symmetries (\emph{Git Re-Basin}). We formalize continuous ReLU scale-gauge Noether conservation and balanced-norm AM--GM optimality in Lean~4, and we test whether continuous Coulomb gauge fixing and orbit-orthogonal projection lower linear interpolation barriers alongside permutation alignment.
+
+\subsection{MoE Load Balancing, Determinantal Diversity, and Neural RG}
+Sparse Mixture-of-Experts (MoE) models often suffer from routing collapse and redundant experts. Switch Transformers~\cite{fedus2021switch} address routing collapse with an auxiliary load-balancing loss, and Wang \emph{et al.}~\cite{wang2024auxiliary} proposed auxiliary-loss-free bias updates to avoid gradient interference with language modeling. Balanced token counts alone, however, do not guarantee diverse expert functions. Determinantal Point Processes (DPPs)~\cite{kulesza2012determinantal} measure repulsive volume via Gram determinants $\det(H^\top H)$. We formalize unit-sphere Hadamard and Pauli bounds in Lean~4 and test L2-normalized Slater log-det repulsion on both MoE experts and multi-head attention. Separately, links between deep representations and the Wilsonian Renormalization Group (RG) have been explored through neural RG flows~\cite{li2018neuralrg}, mutual-information real-space RG~\cite{kochjanusz2018mutual}, and coarse-graining analyses of deep networks~\cite{demellokoch2020deep}. We construct a falsifiable spectral-survival pruning score and ablate it against magnitude and first-order Taylor saliency.
+
+\subsection{Preconditioning, Curvature, and Regularization}
+Riemannian preconditioning with the Fisher metric defines Natural Gradient~\cite{amari1996neural,pascanu2013revisiting}. Loss-landscape geometry, decoupled weight decay, and gradient-norm penalties also shape minimum sharpness and generalization~\cite{li2018visualizing,loshchilov2017decoupled,zhao2022penalizing}. We connect general Cholesky SPD preconditioning $P = LL^\top \succ 0$ directly to the learned kinetic metric of our 11D self-supervised physics discovery engine~\cite{kayadan2026foliation11d}. Across all optimizer families, we measure convergence sharpness using Hessian top eigenvalues ($\lambda_{\max}$) and Hutchinson trace estimates ($\mathrm{Tr}(H)$).
+
+\section{Formal Optimization Geometry (Lean 4)}
+\label{sec:formal}
+
+We formalize all core geometric invariants in Lean~4 (\texttt{leanprover/lean4:v4.36.0}) against Mathlib~4 (\texttt{v4.36.0}) in the package \texttt{CosmicLossGeometry}. This matches the exact toolchain used in our 11D unification verification suite~\cite{kayadan2026foliation11d}. An independent verification audit confirmed:
+\begin{itemize}
+  \item \texttt{lake build} completes with \textbf{0 errors and 0 warnings};
+  \item Zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{unsafe}, \texttt{partial}, \texttt{implemented\_by}, or \texttt{native\_decide};
+  \item All \textbf{57 public theorems} depend only on standard Lean~4 foundations (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}, or none).
+\end{itemize}
+Table~\ref{tab:lean_inventory} lists the five modules and all 57 theorem names. Theorems~\ref{thm:magnetic}--\ref{thm:foliation} state the formal guarantees alongside their discrete-optimization caveats.
+
+\begin{table*}[tp]
+  \centering
+  \caption{Complete inventory of the 57 machine-checked public theorems in \texttt{CosmicLossGeometry} (Lean~4.36 + Mathlib~4, zero \texttt{sorry}, standard axioms only).}
+  \label{tab:lean_inventory}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.20}
+  \begin{tabular}{@{}lcp{0.70\textwidth}@{}}
+    \toprule
+    Lean Module & Count & Verified Public Theorem Identifiers (\texttt{CosmicLossGeometry.<Module>.*}) \\
+    \midrule
+    \texttt{Magnetic.lean} & 13 & \texttt{skew\_\allowbreak zero\_\allowbreak work}, \texttt{energy\_\allowbreak dissipation\_\allowbreak preservation}, \texttt{magnetic\_\allowbreak step\_\allowbreak norm\_\allowbreak sq}, \texttt{magnetic\_\allowbreak strict\_\allowbreak descent}, \texttt{stationary\_\allowbreak point\_\allowbreak preservation}, \texttt{magnetic\_\allowbreak operator\_\allowbreak injective}, \texttt{magnetic\_\allowbreak operator\_\allowbreak isUnit}, \texttt{magnetic\_\allowbreak operator\_\allowbreak det\_\allowbreak ne\_\allowbreak zero}, \texttt{cayley\_\allowbreak denom\_\allowbreak isUnit}, \texttt{cayley\_\allowbreak norm\_\allowbreak conservation}, \texttt{cayleyTransform\_\allowbreak norm\_\allowbreak conservation}, \texttt{cayleyTransform\_\allowbreak orthogonal}, \texttt{J2\_\allowbreak isSkewSymmetric} \\
+    \midrule
+    \texttt{Symplectic.lean} & 13 & \texttt{hasFDerivAt\_\allowbreak kick}, \texttt{hasFDerivAt\_\allowbreak drift}, \texttt{hasFDerivAt\_\allowbreak damp}, \texttt{leapfrogKDK\_\allowbreak hasFDerivAt}, \texttt{leapfrogKDKJac\_\allowbreak det}, \texttt{leapfrogKDKJac\_\allowbreak symplectic}, \texttt{leapfrogDKD\_\allowbreak hasFDerivAt}, \texttt{leapfrogDKDJac\_\allowbreak det}, \texttt{leapfrogDKDJac\_\allowbreak symplectic}, \texttt{conformalLeapfrog\_\allowbreak hasFDerivAt}, \texttt{conformalLeapfrogJac\_\allowbreak det}, \texttt{conformalLeapfrogJac\_\allowbreak conformal}, \texttt{conformalLeapfrogJac\_\allowbreak det\_\allowbreak bounds} \\
+    \midrule
+    \texttt{Gauge.lean} & 10 & \texttt{relu\_\allowbreak pos\_\allowbreak hom}, \texttt{twoLayerNet\_\allowbreak neuron\_\allowbreak gauge\_\allowbreak inv}, \texttt{twoLayerNet\_\allowbreak scale\_\allowbreak gauge\_\allowbreak inv}, \texttt{twoLayerNetWithBias\_\allowbreak scale\_\allowbreak gauge\_\allowbreak inv}, \texttt{rebalance\_\allowbreak preserves\_\allowbreak net}, \texttt{rebalance\_\allowbreak balances\_\allowbreak norms}, \texttt{rebalance\_\allowbreak minimizes\_\allowbreak total\_\allowbreak norm\_\allowbreak sq}, \texttt{rebalance\_\allowbreak minimizes\_\allowbreak eq\_\allowbreak iff}, \texttt{gauge\_\allowbreak orbit\_\allowbreak tangent\_\allowbreak orthogonality}, \texttt{gradient\_\allowbreak flow\_\allowbreak noether\_\allowbreak conservation} \\
+    \midrule
+    \texttt{Fermionic.lean} & 9 & \texttt{gramMatrix\_\allowbreak posSemidef}, \texttt{gramMatrix\_\allowbreak det\_\allowbreak nonneg}, \texttt{gramMatrix\_\allowbreak det\_\allowbreak eq\_\allowbreak zero\_\allowbreak iff\_\allowbreak not\_\allowbreak linearIndependent}, \texttt{gramMatrix\_\allowbreak det\_\allowbreak le\_\allowbreak one}, \texttt{gramMatrix\_\allowbreak det\_\allowbreak eq\_\allowbreak one\_\allowbreak iff\_\allowbreak orthogonal}, \texttt{gramMatrix\_\allowbreak two\_\allowbreak det}, \texttt{gramMatrix\_\allowbreak two\_\allowbreak det\_\allowbreak eq\_\allowbreak zero\_\allowbreak iff}, \texttt{gramMatrix\_\allowbreak three\_\allowbreak det}, \texttt{gramMatrix\_\allowbreak three\_\allowbreak bounds} \\
+    \midrule
+    \texttt{FoliationPrecond.lean} & 12 & \texttt{foliationLapse\_\allowbreak eq\_\allowbreak rpow}, \texttt{foliationLapse\_\allowbreak pos}, \texttt{foliationLapse\_\allowbreak le\_\allowbreak one}, \texttt{foliationLapse\_\allowbreak eq\_\allowbreak one\_\allowbreak iff}, \texttt{foliationLapse\_\allowbreak step\_\allowbreak speed\_\allowbreak lt}, \texttt{foliationLapse\_\allowbreak strict\_\allowbreak descent}, \texttt{cholesky\_\allowbreak posDef\_\allowbreak of\_\allowbreak isUnit}, \texttt{cholesky\_\allowbreak strict\_\allowbreak descent\_\allowbreak of\_\allowbreak isUnit}, \texttt{cholesky\_\allowbreak strict\_\allowbreak descent\_\allowbreak of\_\allowbreak det\_\allowbreak ne\_\allowbreak zero}, \texttt{cholesky\_\allowbreak lowerTriangular\_\allowbreak posDef}, \texttt{cholesky\_\allowbreak lowerTriangular\_\allowbreak strict\_\allowbreak descent}, \texttt{metricFoliation\_\allowbreak cholesky\_\allowbreak invariants} \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\subsection{Magnetic Skew-Symmetric Operators and Cayley Rotations}
+
+\begin{theorem}[Skew-Symmetric Drift and Cayley Orthogonality]
+\label{thm:magnetic}
+Let $\iota$ be any finite index type and let $J \in \mathbb{R}^{\iota\times\iota}$ be skew-symmetric ($J^\top = -J$, witnessed non-vacuously by $J_2 = \bigl[\begin{smallmatrix}0 & -1 \\ 1 & 0\end{smallmatrix}\bigr]$). Then for all $\gamma, \alpha \in \mathbb{R}$ and $v, g \in \mathbb{R}^\iota$:
+\begin{enumerate}
+  \item \emph{Zero Work:} $\langle v, Jv\rangle = 0$ (\texttt{Magnetic.\allowbreak skew\_\allowbreak zero\_\allowbreak work}).
+  \item \emph{Dissipation Preservation \& Step-Norm Inflation:}
+  \begin{align}
+    \langle g, (I + \gamma J)g\rangle &= \|g\|^2, \label{eq:mag_diss}\\
+    \|(I + \gamma J)g\|^2 &= \|g\|^2 + \gamma^2\|Jg\|^2 \ge \|g\|^2, \label{eq:mag_infl}
+  \end{align}
+  so $(I+\gamma J)g$ is a strict descent direction whenever $g\neq 0$ (\texttt{energy\_\allowbreak dissipation\_\allowbreak preservation}, \texttt{magnetic\_\allowbreak step\_\allowbreak norm\_\allowbreak sq}, \texttt{magnetic\_\allowbreak strict\_\allowbreak descent}).
+  \item \emph{Stationary-Point Preservation \& Invertibility:} $(I + \gamma J)g = 0 \iff g = 0$, the map $g \mapsto (I+\gamma J)g$ is injective, and $I \pm \alpha J$ is invertible ($\det(I+\gamma J) \neq 0$) for every $\gamma,\alpha\in\mathbb{R}$ (\texttt{stationary\_\allowbreak point\_\allowbreak preservation}, \texttt{magnetic\_\allowbreak operator\_\allowbreak isUnit}, \texttt{cayley\_\allowbreak denom\_\allowbreak isUnit}).
+  \item \emph{Cayley Orthogonal Norm Conservation:} Whenever $(I - \alpha J)u = (I + \alpha J)v$, $\|u\|^2 = \|v\|^2$. Equivalently, the explicit Cayley rotation $R_\alpha = (I - \alpha J)^{-1}(I + \alpha J)$ satisfies $R_\alpha^\top R_\alpha = I$ and $\|R_\alpha v\|^2 = \|v\|^2$ (\texttt{cayley\_\allowbreak norm\_\allowbreak conservation}, \texttt{cayleyTransform\_\allowbreak norm\_\allowbreak conservation}, \texttt{cayleyTransform\_\allowbreak orthogonal}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Skew-symmetry yields $\langle v, Jv\rangle = \langle J^\top v, v\rangle = -\langle Jv, v\rangle = -\langle v, Jv\rangle$, so $\langle v, Jv\rangle = 0$. Expanding $\langle g, (I+\gamma J)g\rangle$ and $\|(I+\gamma J)g\|^2$ gives Eqs.~\eqref{eq:mag_diss}--\eqref{eq:mag_infl}. This forces $\ker(I+\gamma J) = \{0\}$, which implies invertibility over finite $\iota$. For Cayley conservation, $(I-\alpha J)u = (I+\alpha J)v$ rearranges to $u - v = \alpha J(u + v)$. Taking the inner product with $u + v$ gives $\|u\|^2 - \|v\|^2 = \alpha\langle u+v, J(u+v)\rangle = 0$. Polarization yields $R_\alpha^\top R_\alpha = I$. All 13 statements are machine-checked in \texttt{Magnetic.lean}.
+\end{proof}
+
+\begin{remark}[Discrete Magnetic Smoothness and Langevin Divergence Caveats]
+\label{rem:mag_caveat}
+Two practical caveats govern Theorem~\ref{thm:magnetic}.
+First, by Eq.~\eqref{eq:mag_infl}, discrete Magnetic Euler updates $\theta_{t+1} = \theta_t - \eta(I+\gamma J)g_t$ inflate squared step norm by $\gamma^2\|Jg_t\|^2$. This enlarges the $\mathcal{O}(\eta^2 L_{\mathrm{smooth}})$ Taylor remainder on smooth objectives unless steps are normalized by $(1+\gamma^2)^{-1/2}$ or integrated via the orthogonal Cayley map $R_\alpha$ on velocity. Likewise, an explicit Euler velocity-Lorentz update $v' = (I+\alpha J)v$ multiplies $\|v\|^2$ by $(1+\alpha^2)$ per step and blows up exponentially whenever $\beta\sqrt{1+\alpha^2} > 1$. Exact Cayley rotation $v' = R_\alpha v$ preserves $\|v\|^2$ identically.
+Second, in non-reversible overdamped Langevin dynamics $d\theta = -(I+\gamma J)\nabla L(\theta)\,dt + \sqrt{2T}\,dW_t$, preserving the Gibbs density $\propto e^{-L(\theta)/T}$ requires $\mathrm{div}(J\nabla L) = 0$. This holds automatically for \emph{constant} skew $J$ by Hessian symmetry. A state-dependent $J(\theta)$ introduces a nonzero divergence bias unless compensated by an explicit $\gamma T (\nabla\cdot J(\theta))\,dt$ correction~\cite{reybellet2016improving,zhang2022geometry}.
+\end{remark}
+
+\subsection{Symplectic and Conformal Symplectic Leapfrog}
+
+\begin{theorem}[Exact Fr\'echet Phase-Space Volume and Conformal Contraction]
+\label{thm:symplectic}
+On 2D phase space $(q, p) \in \mathbb{R}\times\mathbb{R}$ with canonical symplectic form $\Omega = \bigl[\begin{smallmatrix}0 & 1 \\ -1 & 0\end{smallmatrix}\bigr]$, define the elementary shear and damping maps $\mathrm{kick}_\tau(q,p) = (q, p - \tau g(q))$, $\mathrm{drift}_h(q,p) = (q + hp, p)$, and $\mathrm{damp}_c(q,p) = (q, cp)$ for any differentiable potential gradient $g : \mathbb{R}\to\mathbb{R}$. Then:
+\begin{enumerate}
+  \item \emph{St\"ormer--Verlet Leapfrog (KDK \& DKD):} Both $\Phi_h^{\mathrm{KDK}} = \mathrm{kick}_{h/2}\circ\mathrm{drift}_h\circ\mathrm{kick}_{h/2}$ and $\Phi_h^{\mathrm{DKD}} = \mathrm{drift}_{h/2}\circ\mathrm{kick}_h\circ\mathrm{drift}_{h/2}$ have exact Fr\'echet derivative matrices $M$ satisfying
+  \begin{equation}
+    \det(M) = 1, \qquad M^\top \Omega M = \Omega,
+    \label{eq:symp_det}
+  \end{equation}
+  for arbitrary potential curvatures $g'(q)$ (\texttt{leapfrogKDK\_\allowbreak hasFDerivAt}, \texttt{leapfrogKDKJac\_\allowbreak det}, \texttt{leapfrogKDKJac\_\allowbreak symplectic}, and DKD counterparts).
+  \item \emph{Conformal Symplectic Leapfrog:} The symmetric Strang-split damped integrator $\Psi_{h,\gamma} = \mathrm{damp}_{e^{-\gamma h/2}} \circ \Phi_h^{\mathrm{KDK}} \circ \mathrm{damp}_{e^{-\gamma h/2}}$ has exact Fr\'echet Jacobian $M_{\mathrm{CSL}}$ satisfying
+  \begin{equation}
+    \det(M_{\mathrm{CSL}}) = e^{-\gamma h},\quad M_{\mathrm{CSL}}^\top \Omega M_{\mathrm{CSL}} = e^{-\gamma h}\Omega,
+    \label{eq:csl_det}
+  \end{equation}
+  strictly bounded in $(0,1)$ for all $h>0, \gamma>0$ and independent of $g'$ (\texttt{conformalLeapfrog\_\allowbreak hasFDerivAt}, \texttt{conformalLeapfrogJac\_\allowbreak det}, \texttt{conformalLeapfrogJac\_\allowbreak conformal}, \texttt{conformalLeapfrogJac\_\allowbreak det\_\allowbreak bounds}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Differentiating each elementary map gives Fr\'echet matrices $K_\tau = \bigl[\begin{smallmatrix}1 & 0 \\ -\tau g' & 1\end{smallmatrix}\bigr]$, $D_h = \bigl[\begin{smallmatrix}1 & h \\ 0 & 1\end{smallmatrix}\bigr]$, and $C_c = \bigl[\begin{smallmatrix}1 & 0 \\ 0 & c\end{smallmatrix}\bigr]$. They satisfy $\det K_\tau = \det D_h = 1$, $\det C_c = c$, $K_\tau^\top \Omega K_\tau = D_h^\top \Omega D_h = \Omega$, and $C_c^\top \Omega C_c = c\,\Omega$. Applying the Fr\'echet chain rule (\texttt{HasFDerivAt.comp}) at the intermediate drifted coordinates yields Eqs.~\eqref{eq:symp_det}--\eqref{eq:csl_det}. In $2d$ dimensions, coordinate-wise splitting scales phase-space volume by $e^{-d\gamma h}$. All 13 statements are machine-checked in \texttt{Symplectic.lean}.
+\end{proof}
+
+\begin{remark}[Symplectic Stability Window vs.\ Foliation Lapse Motivation]
+\label{rem:symp_caveat}
+Exact area preservation ($\det M = 1$) removes secular energy drift \emph{inside} the linear stability window $h\sqrt{\mu} < 2$, where eigenvalues lie on the unit circle. It does \emph{not} guarantee unconditional stability when $h\sqrt{\mu} > 2$. Two real reciprocal eigenvalues $\lambda$ and $1/\lambda$ with $|\lambda| > 1$ still satisfy $\lambda\cdot\lambda^{-1} = 1$ while diverging exponentially. Similarly, conformal damping $\beta = e^{-\gamma h}$ extends the quadratic stability edge only to $\eta L_{\max} < 4$ in midpoint DKD coordinates. This limitation motivates pairing Conformal Symplectic Leapfrog with the foliation lapse $N(g)$ of Theorem~\ref{thm:foliation} in FLASO.
+\end{remark}
+
+\subsection{Scale-Gauge Symmetry, Balanced-Norm Gauge, and Noether Conservation}
+
+\begin{theorem}[ReLU Scale-Gauge Invariance, AM--GM Optimality, and Noether Law]
+\label{thm:gauge}
+Let $\mathrm{ReLU}(x) = \max(0, x)$ and consider a two-layer ReLU network $f(W_2, W_1; x) = W_2\,\mathrm{ReLU}(W_1 x)$ (and with hidden bias $b_1$: $W_2\,\mathrm{ReLU}(W_1 x + b_1)$). Then:
+\begin{enumerate}
+  \item \emph{Exact Functional Gauge Invariance:} For every $c \ge 0$, $\mathrm{ReLU}(cx) = c\,\mathrm{ReLU}(x)$ (\texttt{relu\_\allowbreak pos\_\allowbreak hom}). For arbitrary per-neuron positive scales $c_j > 0$, scaling incoming rows by $c_j$ and outgoing columns by $c_j^{-1}$ leaves $f$ identically invariant. In particular, for global $c > 0$, $f(c^{-1}W_2, cW_1, cb_1; x) = f(W_2, W_1, b_1; x)$ (\texttt{twoLayerNet\_\allowbreak neuron\_\allowbreak gauge\_\allowbreak inv}, \texttt{twoLayerNet\_\allowbreak scale\_\allowbreak gauge\_\allowbreak inv}, \texttt{twoLayerNetWithBias\_\allowbreak scale\_\allowbreak gauge\_\allowbreak inv}).
+  \item \emph{Balanced-Norm (Coulomb) Gauge Uniqueness:} For nonzero $W_1, W_2$, the scale $c^* = \sqrt{\|W_2\|_F / \|W_1\|_F} > 0$ preserves $f$ identically, equalizes layer norms $\|c^* W_1\|_F^2 = \|(c^*)^{-1}W_2\|_F^2 = \|W_1\|_F\|W_2\|_F$, and \emph{uniquely} minimizes total squared weight norm over all $c > 0$:
+  \begin{equation}
+    \|cW_1\|_F^2 + \|c^{-1}W_2\|_F^2 \ge 2\|W_1\|_F\|W_2\|_F,
+    \label{eq:amgm_gauge}
+  \end{equation}
+  with equality if and only if $c = c^*$ (\texttt{rebalance\_\allowbreak preserves\_\allowbreak net}, \texttt{rebalance\_\allowbreak balances\_\allowbreak norms}, \texttt{rebalance\_\allowbreak minimizes\_\allowbreak total\_\allowbreak norm\_\allowbreak sq}, \texttt{rebalance\_\allowbreak minimizes\_\allowbreak eq\_\allowbreak iff}).
+  \item \emph{Orbit-Tangent Orthogonality \& Continuous Noether Charge:} For any differentiable loss $L$ satisfying $L(e^t W_1, e^{-t}W_2) = L(W_1, W_2)$ for all $t\in\mathbb{R}$ with Euclidean gradient $(G_1, G_2)$,
+  \begin{equation}
+    \langle G_1, W_1\rangle - \langle G_2, W_2\rangle = 0.
+    \label{eq:gauge_orth}
+  \end{equation}
+  Along any continuous gradient flow $\dot{W}_1 = -G_1$, $\dot{W}_2 = -G_2$, the Noether charge $Q(t) = \|W_1(t)\|_F^2 - \|W_2(t)\|_F^2$ is conserved for all $t\in\mathbb{R}$ (\texttt{gauge\_\allowbreak orbit\_\allowbreak tangent\_\allowbreak orthogonality}, \texttt{gradient\_\allowbreak flow\_\allowbreak noether\_\allowbreak conservation}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Positive homogeneity of $\mathrm{ReLU}$ cancels $c_j c_j^{-1} = 1$ neuron by neuron. Inequality~\eqref{eq:amgm_gauge} follows from $(c\|W_1\|_F - c^{-1}\|W_2\|_F)^2 \ge 0$, which vanishes iff $c = c^*$. Differentiating $t \mapsto L(e^t W_1, e^{-t}W_2)$ at $t = 0$ via \texttt{HasFDerivAt.comp\_hasDerivAt} gives Eq.~\eqref{eq:gauge_orth}. This implies $\frac{d}{dt}Q(t) = -2(\langle G_1, W_1\rangle - \langle G_2, W_2\rangle) = 0$, and the mean value theorem (\texttt{is\_const\_of\_deriv\_eq\_zero}) yields $Q(t) = Q(0)$. All 10 statements are machine-checked in \texttt{Gauge.lean}.
+\end{proof}
+
+\begin{remark}[Symmetry-Breaking Caveats in Practical Architectures]
+\label{rem:gauge_caveat}
+Three practical caveats apply when using gauge fixing on deep networks.
+First, finite-step SGD breaks $Q(t)$ conservation at $\mathcal{O}(\eta^2)$, with $\Delta Q = \eta^2(\|G_1\|_F^2 - \|G_2\|_F^2)$. Adaptive optimizers such as Adam also break scale equivariance through $1/\sqrt{\hat{v}_t}$ unless first and second moments are covariantly rescaled as $(m_1, v_1) \mapsto (c^{-1} m_1, c^{-2} v_1)$ under $W_1 \mapsto c W_1$.
+Second, $\ell_2$ weight decay breaks scale invariance in favor of the AM--GM minimum $c^*$ of Eq.~\eqref{eq:amgm_gauge}, which explains why weight decay partially rebalances layer norms on its own~\cite{tanaka2021noether,loshchilov2017decoupled}.
+Third, residual skip connections and normalization layers (BatchNorm, LayerNorm) break paired $(cW_1, c^{-1}W_2)$ symmetry. Instead, a pre-LayerNorm linear or convolutional layer has single-layer radial invariance $(W_\ell, b_\ell) \mapsto (cW_\ell, cb_\ell)$ with tangent $(W_\ell, b_\ell)$. Gauge-fixing operators must therefore act only on verified symmetry groups of the architecture.
+\end{remark}
+
+\subsection{Fermionic Gram-Determinant Diversity}
+
+\begin{theorem}[General Hadamard / Pauli Diversity Bounds]
+\label{thm:fermionic}
+Let $v : \mathrm{Fin}\,k \to \mathbb{R}^d$ be any ensemble of $k$ representation vectors with Gram matrix $G_{ij} = \langle v_i, v_j\rangle$. Then:
+\begin{enumerate}
+  \item $G \succeq 0$ and $\det(G) \ge 0$ for all $k, d \in \mathbb{N}$ (\texttt{gramMatrix\_\allowbreak posSemidef}, \texttt{gramMatrix\_\allowbreak det\_\allowbreak nonneg}).
+  \item \emph{Mode-Collapse Characterization:} $\det(G) = 0$ if and only if $v$ is linearly dependent (\texttt{gramMatrix\_\allowbreak det\_\allowbreak eq\_\allowbreak zero\_\allowbreak iff\_\allowbreak not\_\allowbreak linearIndependent}).
+  \item \emph{Pauli Maximum Diversity on the Unit Sphere:} If $\|v_i\|_2 = 1$ for all $i \in \mathrm{Fin}\,k$, then
+  \begin{equation}
+    0 \le \det(G) \le 1,
+    \label{eq:hadamard_unit}
+  \end{equation}
+  and $\det(G) = 1$ if and only if the ensemble is pairwise orthogonal ($\langle v_i, v_j\rangle = 0$ for all $i \neq j$) (\texttt{gramMatrix\_\allowbreak det\_\allowbreak le\_\allowbreak one}, \texttt{gramMatrix\_\allowbreak det\_\allowbreak eq\_\allowbreak one\_\allowbreak iff\_\allowbreak orthogonal}). Explicit 2-vector ($\det G = 1 - \langle u,w\rangle^2$, zero iff $u=\pm w$) and 3-vector closed forms are also formalized (\texttt{gramMatrix\_\allowbreak two\_\allowbreak det}, \texttt{gramMatrix\_\allowbreak three\_\allowbreak bounds}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $G = V V^\top$, $G$ is symmetric positive semidefinite with real nonnegative eigenvalues $\lambda_1,\dots,\lambda_k \ge 0$. The quadratic form $c^\top G c = \|\sum_i c_i v_i\|^2$ yields $\det G = 0 \iff \neg\mathrm{LinearIndependent}(v)$. Under $\|v_i\|_2 = 1$, $\sum_{i=1}^k \lambda_i = \mathrm{Tr}(G) = k$. Applying $x \le e^{x-1}$ (strict for $x \neq 1$) gives $\det G = \prod_i \lambda_i \le \exp(\sum_i(\lambda_i - 1)) = 1$, with equality iff every $\lambda_i = 1$, i.e., $G = I_k$ by the spectral theorem. All 9 statements are machine-checked in \texttt{Fermionic.lean}.
+\end{proof}
+
+\begin{remark}[Mandatory Unit Normalization and Ridge Regularization]
+\label{rem:fermi_caveat}
+Minimizing an unnormalized penalty $-\log\det(H^\top H + \epsilon I)$ is ill-posed. Scaling $H \mapsto \alpha H$ with $\alpha\to\infty$ sends the loss to $-\infty$ via norm growth without increasing angular diversity. Theorem~\ref{thm:fermionic}(3) shows that L2-normalizing each vector to $\hat{h}_i = h_i / \|h_i\|_2$ makes the shifted Slater log-determinant objective
+\begin{equation}
+  \mathcal{L}_{\mathrm{Fermi}}(\hat{H}; \epsilon) = k\ln(1+\epsilon) - \ln\det(\hat{H}^\top \hat{H} + \epsilon I_k) \ge 0
+  \label{eq:slater_loss}
+\end{equation}
+strictly nonnegative, with unique global minimum $0$ iff the $k \le d$ unit vectors are pairwise orthogonal. When $k > d$, $\det(\hat{H}^\top\hat{H}) = 0$ identically, so $\epsilon > 0$ is required and shifts the minimizer to a unit-norm tight frame.
+\end{remark}
+
+\subsection{Foliation Lapse and Cholesky SPD Preconditioning}
+
+\begin{theorem}[Foliation Lapse Speed Limit and Cholesky SPD Bridge]
+\label{thm:foliation}
+Let $\iota$ be finite and $c > 0$. Define the foliation lapse $N(g) = (1 + c\|g\|^2)^{-1/2}$ and, for any real matrix $L \in \mathbb{R}^{\iota\times\iota}$, the Cholesky preconditioner $P = L L^\top$ and metric-aware lapse $N_P(g) = (1 + c\langle g, P g\rangle)^{-1/2}$. Then:
+\begin{enumerate}
+  \item \emph{Uniform Relativistic Speed Bound:} For every $g\in\mathbb{R}^\iota$, $0 < N(g) \le 1$ (with $N(g) = 1 \iff g = 0$), $\langle g, N(g)g\rangle > 0$ for $g \neq 0$, and
+  \begin{equation}
+    \|N(g)\,g\|^2 = \frac{\|g\|^2}{1 + c\|g\|^2} < \frac{1}{c}
+    \label{eq:lapse_speed}
+  \end{equation}
+  uniformly across arbitrarily steep gradients (\texttt{foliationLapse\_\allowbreak pos}, \texttt{foliationLapse\_\allowbreak le\_\allowbreak one}, \texttt{foliationLapse\_\allowbreak eq\_\allowbreak one\_\allowbreak iff}, \texttt{foliationLapse\_\allowbreak step\_\allowbreak speed\_\allowbreak lt}, \texttt{foliationLapse\_\allowbreak strict\_\allowbreak descent}).
+  \item \emph{Cholesky SPD Preconditioning:} If $L$ is invertible (in particular, lower-triangular with $L_{ii} > 0$), then $P = LL^\top \succ 0$ and $\langle g, Pg\rangle = \|L^\top g\|^2 > 0$ for all $g \neq 0$ (\texttt{cholesky\_\allowbreak posDef\_\allowbreak of\_\allowbreak isUnit}, \texttt{cholesky\_\allowbreak lowerTriangular\_\allowbreak posDef}, \texttt{cholesky\_\allowbreak lowerTriangular\_\allowbreak strict\_\allowbreak descent}).
+  \item \emph{Combined Foliation--Cholesky Invariants:} For invertible $L$, $d = N_P(g)Pg$ simultaneously satisfies $0 < N_P(g) \le 1$, strict descent $\langle g, d\rangle > 0$ ($g \neq 0$), and the strict metric speed bound $N_P(g)^2\langle g, Pg\rangle < 1/c$ (\texttt{metricFoliation\_\allowbreak cholesky\_\allowbreak invariants}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $\|g\|^2 \ge 0$ and $c > 0$, $1 + c\|g\|^2 \ge 1 > 0$. This gives $0 < N(g) \le 1$ and $c\|g\|^2 < 1 + c\|g\|^2$, hence $\|g\|^2/(1+c\|g\|^2) < 1/c$. Invertibility of $L$ implies injectivity of $L^\top$, so $\langle g, LL^\top g\rangle = \|L^\top g\|^2 > 0$ for $g \neq 0$. Substituting $L^\top g$ into part~(1) yields part~(3). All 12 statements are machine-checked in \texttt{FoliationPrecond.lean}.
+\end{proof}
+
+\section{Structural Bridges and Epistemic Boundaries with 11D and 5D-SFED}
+\label{sec:bridges}
+
+We audit the exact mathematical bridges and hard no-go boundaries connecting the operators of Section~\ref{sec:formal} to our companion 11D Foliation-Preserving Unification~\cite{kayadan2026foliation11d} and 5D-SFED~\cite{kayadan2026foliation5d} studies.
+
+\subsection{Four Exact Structural Bridges to 11D Foliation Unification}
+\label{subsec:bridge_11d}
+
+\begin{enumerate}
+  \item \textbf{Foliation Lapse ($N(r)$ vs.\ $N(g)$):} In 11D unification~\cite[Prop.~5]{kayadan2026foliation11d}, a Schwarzschild foliation lapse $N(r) = \sqrt{1 - r_s/r}$ paces local proper time $d\tau = N(r)\,dt$. It slows radial coordinate light speed to $c_{\mathrm{eff}}(r) = c_0 N^2(r)$, which vanishes at the event horizon $r = r_s$. In optimization, our lapse $N(g) = (1 + c\|g\|^2)^{-1/2}$ (Theorem~\ref{thm:foliation}) is a \emph{singularity-free gradient-norm analogue} of gravitational time dilation. Rather than halting at a coordinate horizon, $N(g)$ contracts effective step time near steep walls ($\|g\|\to\infty \implies \|N(g)g\| \to c^{-1/2}$) and recovers unthrottled dynamics ($N(g) \to 1$) in flat basins.
+  \item \textbf{Cholesky SPD Metric ($M(q) = LL^\top$ vs.\ $P = LL^\top$):} The coordinate-free self-supervised world model of Ref.~\cite[Thm.~6, Sec.~4.2]{kayadan2026foliation11d} represents a curved kinetic metric as $M(q) = L(q)L(q)^\top \succ 0$ via a lower-triangular Cholesky factor with positive diagonal (machine-checked in \texttt{WorldModel.cholesky\_metric\_posDef}). Theorem~\ref{thm:foliation}(2) uses this exact algebraic structure for Riemannian preconditioning $P = LL^\top \succ 0$. Here $P = LL^\top$ covers general SPD preconditioning, with Natural Gradient~\cite{amari1996neural} as the special case $P = F^{-1}$. In addition, the Gullstrand--Painlev\'e flat-slice identity $g_{rr}^{\mathrm{GP}} = -1$~\cite[Thm.~6]{kayadan2026foliation11d} gives a clear geometric warning for optimization: flattening diagonal curvature via a coordinate transform introduces an off-diagonal shift $g_{tr} = -\sqrt{r_s/r}$. A naive diagonal ansatz suffered a measured $0.140 \pm 0.013$ lapse bias in that chart~\cite[Prop.~7]{kayadan2026foliation11d}. Full Cholesky preconditioning $P = LL^\top$ captures off-diagonal couplings directly (Suite~3).
+  \item \textbf{Stability Windows (Khronon $c_s^2 > 0$ vs.\ Optimizer Stability):} In 11D non-projectable Ho\v{r}ava--Lifshitz gravity~\cite[Prop.~2]{kayadan2026foliation11d}, the khronon sound speed $c_s^2 = \frac{2-\alpha}{\alpha}\frac{\lambda-1}{3\lambda-1}$ is ghost- and gradient-stable iff $\lambda > 1$ or $\lambda < 1/3$ (for $0 < \alpha < 2$). The published 1-loop projectable $\beta$-functions refute smooth $\lambda \to 1$ IR recovery: four finite fixed points lie at $\lambda < 1/3$ with a $1/(\lambda-1)$ pole, and strong coupling enforces $M_* \le \sqrt{\alpha} M_{\mathrm{Pl}}$~\cite[Conj.~1]{kayadan2026foliation11d}. Optimization obeys an analogous structural boundary. Unconstrained discretizations (explicit Euler magnetic velocity, unthrottled symplectic leapfrog at $h\sqrt{\mu} > 2$, or unregularized inverse Hessians) exit their stability windows unless explicit geometric constraints ($R_\alpha \in O(n)$, $N(g)$, $P \succ 0$) are enforced.
+  \item \textbf{Scale Non-Identifiability and Anti-Collapse Heads:} Two further structural matches connect 11D discovery to our framework. First, global coordinate rescaling $(r, r_s) \mapsto (\kappa r, \kappa r_s)$ in Ref.~\cite[Thm.~6(3)]{kayadan2026foliation11d} leaves dimensionless trajectory ratios invariant, mirroring the weight-space scale-gauge orbit $(cW_1, c^{-1}W_2)$ of Theorem~\ref{thm:gauge}. Second, the Barlow-Twins invariant head of Ref.~\cite[Sec.~4.2]{kayadan2026foliation11d} serves the same anti-collapse function as our Fermionic Slater log-det regularizer (Theorem~\ref{thm:fermionic}).
+\end{enumerate}
+
+\subsection{Two Hard Epistemic Boundaries with 5D-SFED}
+\label{subsec:boundary_5d}
+
+Two structural boundaries separate 5D-SFED~\cite{kayadan2026foliation5d} from machine-learning optimization:
+
+\begin{enumerate}
+  \item \textbf{Static Reversible Block vs.\ Dissipative Gradient Descent:} In 5D-SFED~\cite[Eq.~(4), Prop.~3, Assump.~3]{kayadan2026foliation5d}, the 5D field equation $\Box_5 A^B = \mu_5 J^B_{\mathrm{brane}}$ ($\epsilon_w = -1$) is a timeless global boundary-value constraint. Cross-section areas obey exact palindrome reversal $A(\lambda) = \pi(R^2 - \lambda^2)$ under $\lambda \mapsto -\lambda$, and the thermodynamic arrow comes from global boundary conditions rather than $\mathrm{sgn}(d\lambda)$. This conflicts with depicting active, irreversible, dissipative gradient descent as foliation traversal of a static block. Mathematically, a 5D-SFED static configuration can match only an \emph{already-stationary variational extremum} ($\delta S_5 = 0$) read out slice by slice, or an undamped time-reversible symplectic flow ($\det DF = 1$, Theorem~\ref{thm:symplectic}(1)). It never matches dissipative loss minimization.
+  \item \textbf{Refutation of the Classical-SGD $g^{(2)}(0)$ Fallacy:} Informal physics-ML analogies occasionally suggest that replacing deterministic gradient descent with classical noise (Langevin dynamics or high-temperature SGD) could cross the quantum-optical no-go boundary in 5D-SFED~\cite[Prop.~1]{kayadan2026foliation5d}. Proposition~\ref{prop:nogo_g2} refutes this claim.
+\end{enumerate}
+
+\begin{proposition}[Classical Stochasticity Cannot Cross $g^{(2)}(0) \ge 1$]
+\label{prop:nogo_g2}
+Let $I(\omega) \ge 0$ be any nonnegative random intensity observable driven by classical stochasticity (including finite-temperature Langevin diffusion, minibatch SGD noise, or classical ensemble averaging over nonnegative fields) with $0 < \mathbb{E}[I] < \infty$ and $\mathbb{E}[I^2] < \infty$. Then the zero-delay second-order coherence satisfies
+\begin{equation}
+  g^{(2)}(0) \;\equiv\; \frac{\mathbb{E}[I^2]}{\mathbb{E}[I]^2} \;=\; 1 + \frac{\mathrm{Var}(I)}{\mathbb{E}[I]^2} \;\ge\; 1.
+  \label{eq:g2_nogo}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+By definition of variance, $\mathrm{Var}(I) = \mathbb{E}[I^2] - \mathbb{E}[I]^2 \ge 0$ for any real-valued (and in particular nonnegative) random variable $I$ on a classical probability space. Dividing by $\mathbb{E}[I]^2 > 0$ yields Eq.~\eqref{eq:g2_nogo}.
+\end{proof}
+
+Adding classical SGD or Langevin noise therefore preserves or raises $g^{(2)}(0)$ above unity (thermal bunching). Reaching sub-Poissonian single-photon antibunching ($g^{(2)}(0) < 1$, and $g^{(2)}(0) = 0$ for a Fock state $|1\rangle$) requires non-classical Hilbert-space quantization (non-commuting operators or negative Glauber--Sudarshan $P$-functions)~\cite{kayadan2026foliation5d}, never classical stochastic optimization.
+
+\subsection{Strictly Heuristic Cosmological Analogies}
+\label{subsec:heuristic}
+
+We classify the following recurring analogies strictly in the \texttt{Heuristic} tier (Table~\ref{tab:epistemic_ledger}): equating gravity with gradient descent, cosmic evolution with ``a universe mid-training,'' heat death with optimization convergence, stars or galaxies with local minima, the cosmic web with saddle points, black holes with mode collapse, dark energy with regularization or noise, discrete gradient packets $\Delta\theta_t$ with bosons, and the Principle of Least Action ($\delta S = 0$, whose physical trajectories are generically \emph{saddle} points) with loss minimization. Likewise, although the local quadratic Hessian spectrum around a neural minimum loosely resembles mass-squared curvature in scalar field theory, equating SGD sharpness with the physical Higgs mass is purely metaphorical. None of these analogies is claimed as derived physics in this paper.
+
+\section{Experimental Methodology and Benchmark Design}
+\label{sec:experiments}
+
+All experiments run in PyTorch on an NVIDIA GeForce RTX~5070 (12\,GB VRAM, CUDA~13.2) under deterministic multi-seed protocols. We report $\mathrm{mean}\pm\mathrm{std}$ across seeds. Before the main suites, \texttt{exp0\_invariants.py} checks every Lean~4 invariant in double precision (\texttt{float64}) on the implemented PyTorch operators (Table~\ref{tab:exp0_invariants}).
+
+\begin{table}[t]
+  \centering
+  \caption{Double-precision (\texttt{float64}) numerical verification of Lean~4 invariants on implemented PyTorch operators (\texttt{exp0\_invariants.json}).}
+  \label{tab:exp0_invariants}
+  \scriptsize
+  \setlength{\tabcolsep}{3.0pt}
+  \renewcommand{\arraystretch}{1.20}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Operator Invariant (Lean Thm.) & Measured Quantity & Value \\
+    \midrule
+    Skew zero-work $\langle v,Jv\rangle$ (Thm.~\ref{thm:magnetic}) & Max abs.\ err.\ (adj./halves) & $0.00\times 10^{0}$ \\
+    Dissipation $\langle g,(I{+}\gamma J)g\rangle{-}\|g\|^2$ & Max abs.\ err. & $0.00\times 10^{0}$ \\
+    Cayley $\|R_\alpha v\|_2{-}\|v\|_2$ (Thm.~\ref{thm:magnetic}) & Max abs.\ err. & $1.78\times 10^{-15}$ \\
+    200-step free $v$ ($\beta{=}0.9,\alpha{=}0.6$) & Cayley vs.\ Explicit $\|v\|_{200}$ & $6.94\times 10^{-9}$ vs.\ $1.57\times 10^{5}$ \\
+    CSL $\det(DF) - \beta^d$ (Thm.~\ref{thm:symplectic}) & Max err.\ (12 $(\beta,\eta)$ pairs) & $1.33\times 10^{-15}$ \\
+    Lapse $\|N(g)g\|^2 < 1/c$ ($c{=}2.5$) (Thm.~\ref{thm:foliation}) & Max observed vs.\ $0.400$ & $0.399999999999996 < 0.4$ \\
+    Cholesky $P=LL^\top$ descent (Thm.~\ref{thm:foliation}) & $\min L_{ii}$ / strict descent & $0.224$ / 100\% steps \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+Table~\ref{tab:exp0_invariants} confirms every algebraic identity to machine precision. Over 200 momentum steps at $\beta=0.9, \alpha=0.6$ (where $\beta\sqrt{1+\alpha^2} \approx 1.050 > 1$), an explicit Euler velocity-Lorentz update blows up from $\|v\|_0 = 9.83$ to $1.57\times 10^5$. Exact Cayley rotation decays to $6.94\times 10^{-9}$ and matches the Lean~4 norm-conservation law to $1.78\times 10^{-15}$.
+
+\subsection{Suite 1: Magnetic Optimizers and Non-Reversible Langevin Sampling}
+\label{subsec:exp1}
+
+Suite~1 (\texttt{exp1\_magnetic.py}) evaluates skew-symmetric drift and Cayley velocity-Lorentz momentum across three regimes with matched learning rates, momentum ($\beta=0.9$), weight decay, cosine schedules, and fixed seeds per family (Fig.~\ref{fig:magnetic} and Table~\ref{tab:exp1_results}):
+\begin{itemize}
+  \item \textbf{1A (Non-Reversible Langevin Sampling, 5 seeds):} We sample a 20D anisotropic Gaussian ($\kappa = 100$, $12{,}000$ steps, $\eta = 2.5\times 10^{-3}$) with alternating slow ($\lambda=1$) and fast ($\lambda=100$) modes so that block-$2\times 2$ $J$ couples slow and fast subspaces directly. Raising $\gamma$ from $0$ to $3.0$ cuts equilibration steps from $978.8\pm 169.6$ to $81.4\pm 19.1$ (\textbf{$12.0\times$ faster}) and reduces slow-mode integrated autocorrelation time (IACT) from $497.5\pm 151.1$ to $87.6\pm 23.2$ (\textbf{$5.7\times$ shorter}). It also halves empirical mean error ($0.0416 \to 0.0210$) and reduces relative Gibbs variance bias ($0.190 \to 0.097$). This speedup depends on $J$ coupling slow and fast eigen-subspaces. That geometry dependence explains why arbitrary coordinate-pair blocks hurt high-dimensional deterministic momentum below.
+  \item \textbf{1B (Curved Ravines \& Saddles, 5 seeds, \texttt{float64}):} We test 2D Rosenbrock, 10D Coupled Rosenbrock, and a 10D Double-Well Saddle-Ravine. Explicit Euler velocity rotation at $\alpha=0.60$ diverges \textbf{100\%} (5/5 seeds) on all three potentials. Exact Cayley rotation maintains $0\%$ divergence on 2D Rosenbrock ($0.657$) and 10D Saddle-Ravine ($1.89\times 10^{-11}$); at $\alpha=0.60$ on 10D Rosenbrock, large steps still exit the quartic valley. As a negative finding, arbitrary fixed-block \texttt{VelLorentz-Cayley(0.25)} \emph{hurts} deterministic momentum ($1774.4\pm 111.7$ vs.\ $830.6\pm 73.6$ steps on 2D; $21.55$ vs.\ $2.03\times 10^{-13}$ loss on 10D) because coordinate-blind rotations push momentum up steep ravine walls. Aggressive gradient-aligned $\alpha=0.20$ also overshoots quartic walls ($60\text{--}80\%$ divergence). Fixing this failure mode gives cosine-annealed \texttt{VelLorentz-Cayley-GradAligned(0.05)}, which rotates $v$ strictly inside $\mathrm{span}(v, g)$. It holds $0\%$ divergence and beats \texttt{SGD+Momentum} on all three potentials ($798.4\pm 56.9$ vs.\ $830.6\pm 73.6$ steps on 2D; $744.8\pm 38.9$ vs.\ $818.8\pm 48.5$ on 10D Rosenbrock; $233.4\pm 17.4$ vs.\ $273.2\pm 20.2$ on 10D Saddle-Ravine). Meanwhile, \texttt{Magnetic-AdamW-Annealed} lowers final loss by \textbf{$23{,}000\times$} over \texttt{AdamW} on 10D Rosenbrock ($1.58\times 10^{-8}$ vs.\ $3.64\times 10^{-4}$) and \textbf{$70\times$} on 10D Saddle-Ravine ($7.20\times 10^{-5}$ vs.\ $5.03\times 10^{-3}$).
+  \item \textbf{1C (CIFAR-10 ResNet-9, 3 seeds, 15 epochs, CUDA):} Consistent with Suite~1B, fixed-block \texttt{VelLorentz-Cayley(0.15)} ($69.35\pm 1.65\%$) and \texttt{VelLorentz-Explicit(0.15)} ($77.00\pm 1.62\%$) trail \texttt{SGD+Momentum} ($80.80\pm 1.12\%$, $\lambda_{\max}=609.1$, $1.64\,\mathrm{s/ep}$). In contrast, \texttt{VelLorentz-Cayley-GradAligned} edges \texttt{SGD+Momentum} by $+0.28\%$ ($81.08\pm 0.49\%$, $2.3\times$ lower seed std) and converges to a \textbf{$21.4\%$ flatter} basin ($\lambda_{\max}=478.7\pm 27.2$, $\mathrm{Tr}(H)=3558.6$ vs.\ $4490.5$). Its per-parameter inner products increase wall-clock time to $5.62\,\mathrm{s/ep}$ ($3.4\times$). Similarly, \texttt{Magnetic-AdamW-Annealed} edges \texttt{AdamW} by $+0.14\%$ ($86.92\pm 0.12\%$ vs.\ $86.78\pm 0.06\%$, at $1.44\times$ wall-clock: $3.80$ vs.\ $2.63\,\mathrm{s/ep}$). At high $\alpha=0.55$, \texttt{VelLorentz-Explicit(0.55)} suffers \textbf{100\% NaN divergence (3/3)}, whereas exact Cayley \texttt{VelLorentz-Cayley(0.55)} remains $0\%$ divergent ($48.28\pm 1.49\%$).
+\end{itemize}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig2_magnetic.pdf}
+  \caption{Suite~1 (Magnetic Optimizers \& Non-Reversible Langevin, \texttt{exp1\_magnetic.json}). (a)~20D anisotropic Langevin ($\kappa=100$, 5 seeds): block-skew coupling $\gamma=3.0$ cuts equilibration steps $12.0\times$ and slow-mode IACT $5.7\times$. (b)~10D Coupled Rosenbrock and Saddle-Ravine (5 seeds): arbitrary block-$J$ hurts momentum, whereas gradient-aligned Cayley beats \texttt{SGD+Momentum} and annealed \texttt{Magnetic-AdamW} lowers loss up to $23{,}000\times$ vs.\ \texttt{AdamW}. (c)~CIFAR-10 ResNet-9 (3 seeds, 15 epochs): explicit Euler at $\alpha=0.55$ diverges $100\%$ (3/3 NaN) vs.\ $0\%$ for Cayley, and gradient-aligned Cayley reduces $\lambda_{\max}$ by $21.4\%$.}
+  \label{fig:magnetic}
+\end{figure*}
+
+\begin{table*}[t]
+  \centering
+  \caption{Suite~1 verified multi-seed results (\texttt{exp1\_magnetic.json}; $\mathrm{mean}\pm\mathrm{std}$ over surviving finite seeds, with explicit divergence rate).}
+  \label{tab:exp1_results}
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.16}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}llccccc@{}}
+    \toprule
+    Sub-Suite & Arm & Div.\ ($n_{\mathrm{ok}}/n$) & Primary Metric & Secondary Metric & Sharpness $\lambda_{\max}$ & Wall Time \\
+    \midrule
+    1A Langevin & Reversible ($\gamma=0.0$) & 0\% (5/5) & IACT $497.5\pm 151.1$ & Eq.\ steps $978.8\pm 169.6$ & Mean err.\ $0.0416$ & $0.36\,\mathrm{s}$ \\
+    1A Langevin & Non-rev.\ ($\gamma=2.0$) & 0\% (5/5) & IACT $157.8\pm 45.9$ & Eq.\ steps $164.2\pm 28.4$ & Mean err.\ $0.0295$ & $0.70\,\mathrm{s}$ \\
+    1A Langevin & Non-rev.\ ($\gamma=3.0$) & 0\% (5/5) & \textbf{IACT $\mathbf{87.6\pm 23.2}$} & \textbf{Eq.\ steps $\mathbf{81.4\pm 19.1}$} & \textbf{Mean err.\ $\mathbf{0.0210}$} & $0.72\,\mathrm{s}$ \\
+    \midrule
+    1B 10D Ros. & \texttt{SGD+Momentum} & 0\% (5/5) & Steps $818.8\pm 48.5$ & Loss $2.03\times 10^{-13}$ & -- & $0.67\,\mathrm{s}$ \\
+    1B 10D Ros. & \texttt{VL-Cayley(0.25)} (block) & 0\% (5/5) & Steps $3500$ (cap) & Loss $2.15\times 10^{1}$ & -- & $0.75\,\mathrm{s}$ \\
+    1B 10D Ros. & \texttt{VL-Cayley-GA(0.05)} & 0\% (5/5) & \textbf{Steps $\mathbf{744.8\pm 38.9}$} & \textbf{Loss $\mathbf{8.45\times 10^{-14}}$} & -- & $0.79\,\mathrm{s}$ \\
+    1B 10D Ros. & \texttt{AdamW} & 0\% (5/5) & Steps $2104\pm 168$ & Loss $3.64\times 10^{-4}$ & -- & $0.80\,\mathrm{s}$ \\
+    1B 10D Ros. & \texttt{Mag-AdamW-Annealed} & 0\% (5/5) & Steps $2324\pm 152$ & \textbf{Loss $\mathbf{1.58\times 10^{-8}}$} & -- & $0.81\,\mathrm{s}$ \\
+    \midrule
+    1C CIFAR-10 & \texttt{SGD+Momentum} & 0\% (3/3) & Val acc $80.80\pm 1.12\%$ & Loss $0.5481$ & $609.1\pm 79.7$ & $1.64\,\mathrm{s/ep}$ \\
+    1C CIFAR-10 & \texttt{VL-Cayley(0.15)} (block) & 0\% (3/3) & Val acc $69.35\pm 1.65\%$ & Loss $0.8677$ & $1066.7\pm 64.8$ & $2.78\,\mathrm{s/ep}$ \\
+    1C CIFAR-10 & \texttt{VL-Cayley-GradAligned} & 0\% (3/3) & Val acc $\mathbf{81.08\pm 0.49\%}$ & Loss $\mathbf{0.5468}$ & $\mathbf{478.7\pm 27.2}$ & $5.62\,\mathrm{s/ep}$ \\
+    1C CIFAR-10 & \texttt{AdamW} & 0\% (3/3) & Val acc $86.78\pm 0.06\%$ & Loss $0.3869$ & $401.9\pm 31.1$ & $2.63\,\mathrm{s/ep}$ \\
+    1C CIFAR-10 & \texttt{Mag-AdamW-Annealed} & 0\% (3/3) & Val acc $\mathbf{86.92\pm 0.12\%}$ & Loss $0.3874$ & $401.1\pm 18.8$ & $3.80\,\mathrm{s/ep}$ \\
+    1C CIFAR-10 & \texttt{VL-Explicit(0.55)} & \textbf{100\% (0/3)} & NaN (diverged) & NaN & NaN & $4.86\,\mathrm{s/ep}$ \\
+    1C CIFAR-10 & \texttt{VL-Cayley(0.55)} & \textbf{0\% (3/3)} & Val acc $48.28\pm 1.49\%$ & Loss $1.4049$ & $1445.6\pm 289.9$ & $3.05\,\mathrm{s/ep}$ \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table*}
+
+\subsection{Suite 2: Conformal Symplectic Leapfrog and FLASO}
+\label{subsec:exp2}
+
+Suite~2 (\texttt{exp2\_symplectic\_flaso.py}) separates symplectic discretization, hard gradient clipping, smooth foliation lapse $N(g)$, and relativistic velocity lapse $N_v(v) = (1+c_v\|v\|^2)^{-1/2}$. We run an eight-arm factorial ablation with exact cap matching ($\|g\|_{\max} = c^{-1/2}$) and matched $\beta=0.9$, base learning rate, weight decay, and schedule. The 1-gradient shifted-midpoint DKD Conformal Symplectic Leapfrog (CSL) in \texttt{src/optimizers.py} is exactly conjugate to the symmetric Strang-split KDK CSL formalized in \texttt{Symplectic.lean} (Theorem~\ref{thm:symplectic}). Both preserve curvature-independent volume contraction $\det(DF) = \beta^d = e^{-d\gamma h}$ (verified to $1.33\times 10^{-15}$ in Table~\ref{tab:exp0_invariants}). Sweeping $\{1\times, 2\times, 3\times, 5\times, 8\times\}$ base learning rates produces three findings (Fig.~\ref{fig:flaso} and Table~\ref{tab:exp2_results}):
+\begin{itemize}
+  \item \textbf{2A (100D Rotated Quadratic, $\kappa=1000, L_{\max}=100$, 5 seeds):} The measured stability cliffs match theory. \texttt{Nesterov} diverges $100\%$ for $\ge 2\times$. \texttt{Heavy-Ball} and unthrottled \texttt{CSL} ($4.50\times 10^{-43}$ at $3\times$) diverge $100\%$ for $\ge 5\times$, confirming Remark~\ref{rem:symp_caveat} that $\det=\beta^d$ alone cannot stabilize $\eta L_{\max} > 4$. At super-critical $8\times$, all throttled arms maintain $0\%$ divergence. \texttt{FLASO} ($0.251\pm 0.160$) reaches $2.7\times$ lower loss than cap-matched \texttt{HB+GradClip} ($0.683\pm 0.175$) and $1.8\times$ lower loss than \texttt{HB+Lapse} ($0.444\pm 0.260$). On this smooth convex quadratic, \texttt{AdamW}'s diagonal coordinate scaling reaches $3.27\times 10^{-14}$.
+  \item \textbf{2B (Fashion-MNIST No-BN ConvNet, 3 seeds, 6 epochs, 8 arms):} Unthrottled momentum fails at moderate multipliers: \texttt{Nesterov} diverges $67\%$ at $1\times$ and $100\%$ at $\ge 2\times$; \texttt{Heavy-Ball} diverges $100\%$ at $\ge 2\times$; pure \texttt{CSL} diverges $67\%$ at $2\times$ and $100\%$ at $\ge 3\times$. At $8\times$, cap-matched \texttt{HB+GradClip} still diverges on $1/3$ seeds ($33\%$ div; surviving $2/3$: $83.28\pm 5.42\%$, $\mathrm{Tr}(H)=40.5$). Smooth lapse eliminates divergence on all seeds. \texttt{FLASO} achieves $0\%$ div, $87.79\pm 1.31\%$ ($+4.51\%$ over \texttt{HB+GradClip}), $\lambda_{\max}=6.8\pm 1.9$, and $\mathrm{Tr}(H)=24.0$ at \textbf{zero wall-clock overhead} ($0.95\,\mathrm{s/ep}$ vs.\ \texttt{Heavy-Ball} $0.95\,\mathrm{s/ep}$). \texttt{FLASO-Relativistic} reaches $88.26\pm 1.66\%$ ($+4.98\%$ over \texttt{HB+GradClip}; $89.51\pm 0.38\%$ at $5\times$) with the lowest Hessian trace among all eight arms ($\mathrm{Tr}(H)=22.7$). \texttt{AdamW} at $8\times$ attains the highest raw Fashion-MNIST accuracy ($90.21\pm 0.22\%$, $0.81\,\mathrm{s/ep}$), but converges to a \textbf{$4.2\text{--}4.4\times$ sharper} basin ($\mathrm{Tr}(H)=100.2$, $\lambda_{\max}=39.3$, $5.8\times$ higher $\lambda_{\max}$ than \texttt{FLASO}).
+  \item \textbf{2C (CIFAR-10 No-BN ResConvNet, 3 seeds, 6 epochs, 6 core arms):} At $5\times$, pure \texttt{CSL} holds $0\%$ div ($67.60\pm 0.54\%$, $\lambda_{\max}=29.1$) while \texttt{Heavy-Ball} ($64.24\pm 0.25\%$) and \texttt{Nesterov} ($50.44\pm 15.04\%$) each diverge on $1/3$ seeds ($33\%$ div). Pure \texttt{CSL} also beats \texttt{HB+GradClip} ($66.57\pm 1.46\%$). At $8\times$, \texttt{Nesterov} diverges $100\%$ (0/3), and \texttt{Heavy-Ball} and \texttt{CSL} diverge $67\%$ (1/3 each). \texttt{AdamW} peaks at $3\times$ ($74.39\pm 0.50\%$) and drops to $63.54\pm 2.94\%$ at $8\times$ ($\lambda_{\max}=74.3$, $\mathrm{Tr}(H)=538.8$). At $8\times$, \textbf{\texttt{FLASO} achieves the highest accuracy among all six optimizers}: $0\%$ div, $70.52\pm 0.67\%$ ($+2.20\%$ over \texttt{HB+GradClip} at $68.32\pm 2.11\%$ with $3.1\times$ lower seed std; $+6.98\%$ over \texttt{AdamW}). It also achieves $3.2\times$ lower $\lambda_{\max}$ than \texttt{AdamW} ($23.5\pm 1.9$ vs.\ $74.3$; $\mathrm{Tr}(H)=231.1$ vs.\ $538.8$), at $3.36\,\mathrm{s/ep}$ vs.\ $2.58\,\mathrm{s/ep}$ for \texttt{HB+GradClip} at $8\times$ ($1.65\text{--}1.73\,\mathrm{s/ep}$ for \texttt{Heavy-Ball} at $1\times\text{--}3\times$).
+\end{itemize}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig3_flaso.pdf}
+  \caption{Suite~2 (CSL \& FLASO $\{1\times\text{--}8\times\}$ LR Sweep, \texttt{exp2\_symplectic\_flaso.json}). (a)~Fashion-MNIST No-BN ConvNet (8 arms, 3 seeds): unthrottled momentum and CSL fail at $\ge 2\times\text{--}3\times$ and cap-matched \texttt{HB+GradClip} diverges $33\%$ at $8\times$, whereas \texttt{FLASO} and \texttt{FLASO-Relativistic} hold $0\%$ divergence. (b)~CIFAR-10 No-BN ResConvNet (6 arms, 3 seeds): \texttt{AdamW} peaks at $3\times$ and drops to $63.5\%$ at $8\times$, while \texttt{FLASO} rises monotonically to the highest accuracy ($70.5\%$, $0\%$ div). (c)~Hessian trace $\mathrm{Tr}(H)$ at $8\times$ LR showing $2.3\text{--}4.4\times$ flatter minima for \texttt{FLASO} vs.\ \texttt{AdamW}.}
+  \label{fig:flaso}
+\end{figure*}
+
+\begin{table*}[t]
+  \centering
+  \caption{Suite~2 verified super-critical LR results (\texttt{exp2\_symplectic\_flaso.json}; $\mathrm{mean}\pm\mathrm{std}$ over surviving finite seeds $n_{\mathrm{ok}}/n$, with exact divergence rates and convergence Hessian sharpness).}
+  \label{tab:exp2_results}
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.16}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}llcccccc@{}}
+    \toprule
+    Sub-Suite (LR) & Arm & Div.\ ($n_{\mathrm{ok}}/n$) & Val Acc / Loss & Val Loss & $\lambda_{\max}$ & $\mathrm{Tr}(H)$ & Wall Time \\
+    \midrule
+    2A Quad.\ ($8\times$) & \texttt{Heavy-Ball} / \texttt{CSL} / \texttt{Nest.} & 100\% (0/5) & NaN & NaN & -- & -- & -- \\
+    2A Quad.\ ($8\times$) & \texttt{HB+GradClip} (cap) & 0\% (5/5) & Loss $0.683\pm 0.175$ & -- & -- & -- & $0.17\,\mathrm{s}$ \\
+    2A Quad.\ ($8\times$) & \texttt{HB+Lapse} & 0\% (5/5) & Loss $0.444\pm 0.260$ & -- & -- & -- & $0.13\,\mathrm{s}$ \\
+    2A Quad.\ ($8\times$) & \texttt{FLASO} & 0\% (5/5) & Loss $0.251\pm 0.160$ & -- & -- & -- & $0.13\,\mathrm{s}$ \\
+    2A Quad.\ ($8\times$) & \texttt{AdamW} (diag.\ scale) & 0\% (5/5) & Loss $3.27\times 10^{-14}$ & -- & -- & -- & $0.18\,\mathrm{s}$ \\
+    \midrule
+    2B FMNIST ($8\times$) & \texttt{Heavy-Ball} / \texttt{Nest.} / \texttt{CSL} & 100\% (0/3) & NaN & NaN & NaN & NaN & -- \\
+    2B FMNIST ($8\times$) & \texttt{HB+GradClip} (cap) & 33\% (2/3) & $83.28\pm 5.42\%$ & $0.459\pm 0.143$ & $9.3\pm 0.5$ & $40.5$ & $0.87\,\mathrm{s/ep}$ \\
+    2B FMNIST ($8\times$) & \texttt{HB+Lapse} & 0\% (3/3) & $87.38\pm 1.67\%$ & $0.345\pm 0.048$ & $7.5\pm 0.9$ & $38.4$ & $1.31\,\mathrm{s/ep}$ \\
+    2B FMNIST ($8\times$) & \texttt{FLASO} & 0\% (3/3) & $87.79\pm 1.31\%$ & $0.335\pm 0.033$ & $\mathbf{6.8\pm 1.9}$ & $24.0$ & $\mathbf{0.95\,\mathrm{s/ep}}$ \\
+    2B FMNIST ($8\times$) & \texttt{FLASO-Relativistic} & 0\% (3/3) & $88.26\pm 1.66\%$ & $0.324\pm 0.038$ & $6.9\pm 1.4$ & $\mathbf{22.7}$ & $1.28\,\mathrm{s/ep}$ \\
+    2B FMNIST ($8\times$) & \texttt{AdamW} & 0\% (3/3) & $\mathbf{90.21\pm 0.22\%}$ & $\mathbf{0.276\pm 0.007}$ & $39.3\pm 10.3$ & $100.2$ & $0.81\,\mathrm{s/ep}$ \\
+    \midrule
+    2C CIFAR ($5\times$) & \texttt{Heavy-Ball} / \texttt{Nesterov} & 33\% (2/3) & $64.24\%$ / $50.44\%$ & $1.015$ / $1.367$ & $36.3$ / $46.3$ & $265.7$ / $184.9$ & $1.43$ / $1.86$ \\
+    2C CIFAR ($5\times$) & \texttt{CSL} (unthrottled) & 0\% (3/3) & $67.60\pm 0.54\%$ & $0.915\pm 0.020$ & $\mathbf{29.1\pm 3.1}$ & $316.9$ & $2.95\,\mathrm{s/ep}$ \\
+    2C CIFAR ($8\times$) & \texttt{Nesterov} & 100\% (0/3) & NaN & NaN & NaN & NaN & -- \\
+    2C CIFAR ($8\times$) & \texttt{Heavy-Ball} / \texttt{CSL} & 67\% (1/3) & $63.39\%$ / $68.28\%$ & $1.012$ / $0.885$ & $27.3$ / $16.3$ & $291.9$ / $166.5$ & $1.46$ / $2.34$ \\
+    2C CIFAR ($8\times$) & \texttt{AdamW} (peaks $74.39\%$@$3\times$) & 0\% (3/3) & $63.54\pm 2.94\%$ & $1.014\pm 0.078$ & $74.3\pm 15.7$ & $538.8$ & $1.61\,\mathrm{s/ep}$ \\
+    2C CIFAR ($8\times$) & \texttt{HB+GradClip} (cap) & 0\% (3/3) & $68.32\pm 2.11\%$ & $0.884\pm 0.053$ & $20.8\pm 2.2$ & $224.8$ & $2.58\,\mathrm{s/ep}$ \\
+    2C CIFAR ($8\times$) & \texttt{FLASO} & \textbf{0\% (3/3)} & $\mathbf{70.52\pm 0.67\%}$ & $\mathbf{0.835\pm 0.016}$ & $23.5\pm 1.9$ & $231.1$ & $3.36\,\mathrm{s/ep}$ \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table*}
+
+\subsection{Suite 3: 11D Foliation Bridge (Cholesky-Lapse Metric Discovery)}
+\label{subsec:exp3}
+
+Suite~3 (\texttt{exp3\_foliation\_bridge.py}) tests the 11D bridge of Section~\ref{subsec:bridge_11d} on exact RK4 Schwarzschild geodesics (5 seeds, \texttt{float64}, zero hardcoded $r_s$) across three ill-conditioned tasks (Fig.~\ref{fig:foliation_bridge} and Table~\ref{tab:exp3_results}):
+\begin{itemize}
+  \item \textbf{3A-1 (Areal Schwarzschild Basis, $K=6$, $\kappa=8.03\times 10^{10}$):} \texttt{Lapse-GD($P=I$)} alone reduces \texttt{SGD} loss by $15.8\times$ ($4.10\times 10^{-4}$ vs.\ $6.47\times 10^{-3}$). Adding Cholesky SPD preconditioning accelerates convergence by orders of magnitude. Gradient-only \texttt{Cholesky-Lapse(BFGS)} reaches $9.27\times 10^{-11}$ loss ($f$-MAE $2.31\times 10^{-5}$, \textbf{15.4 steps} to $10^{-6}$ at $1.59\times$ \texttt{Adam} wall-clock). Jacobian-based \texttt{Cholesky-Lapse(GN)} reaches $7.22\times 10^{-15}$ loss ($f$-MAE $2.38\times 10^{-6}$, \textbf{3.8 steps} to $10^{-6}$ and $29.4$ steps to $10^{-10}$, at $6.7\times$ \texttt{Adam} wall-clock). By comparison, \texttt{Adam} finishes at $1.03\times 10^{-4}$ loss after $425.0$ steps to $10^{-6}$.
+  \item \textbf{3A-2 (Gullstrand--Painlev\'e Coupled Lapse+Shift, $d=12$, $\kappa=7.46\times 10^{12}$):} Under off-diagonal $g_{tr}$ coupling ($g_{rr}^{\mathrm{GP}}=-1$), \texttt{Adam} needs $622.8$ steps to reach $10^{-6}$ ($f$-MAE $3.35\times 10^{-3}$, shift $\beta$-MAE $1.14\times 10^{-2}$). Gradient-only \texttt{Cholesky-Lapse(BFGS)} converges in \textbf{19.6 steps} ($1.38\times 10^{-10}$ loss, $\beta$-MAE $2.58\times 10^{-4}$, $1.77\times$ \texttt{Adam} wall-clock). Jacobian-based \texttt{Cholesky-Lapse(GN)} reaches $10^{-6}$ in \textbf{2.8 steps} ($3.4$ steps to $10^{-10}$, $f$-MAE $1.76\times 10^{-6}$, $\beta$-MAE $2.84\times 10^{-6}$, $9.4\times$ \texttt{Adam} wall-clock).
+  \item \textbf{3B (Near-Horizon Neural Cholesky-SPD Metric Field, weak $r\in[3.8,12]\,r_s \to$ OOD strong field $r\in[2.1,3.5]\,r_s$):} Gradient-only \texttt{Cholesky-Lapse(BFGS)} cuts training loss by \textbf{$126\times$} relative to \texttt{Adam} ($2.67\times 10^{-7}$ vs.\ $3.38\times 10^{-5}$). It reduces OOD strong-field $f(r)$ MAE by \textbf{$4.2\times$} ($0.0302\pm 0.0207$ vs.\ $0.1255\pm 0.0561$) and $g_{rr}(r)$ MAE by \textbf{$2.4\times$} ($0.3343\pm 0.1463$ vs.\ $0.8124\pm 0.1088$) at $3.5\times$ \texttt{Adam} wall-clock ($5.55$ vs.\ $1.58\,\mathrm{s}$). At this benign learning rate ($\eta=0.5$), unthrottled \texttt{Cholesky-SPD(BFGS, $c=0$)} reaches slightly lower loss ($1.57\times 10^{-7}$, $f$-MAE $0.0170\pm 0.0169$, $3.81\,\mathrm{s}$), because $N(g) < 1$ mildly damps well-behaved steps while protecting super-critical regimes (Suite~2). Every Cholesky step maintained $\mathrm{diag}(L) > 0$ and $100\%$ strict descent.
+\end{itemize}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig4_foliation_bridge.pdf}
+  \caption{Suite~3 (11D Foliation Bridge: Cholesky SPD + Lapse Metric Discovery, 5 seeds, \texttt{exp3\_foliation\_bridge.json}). (a)~Areal ($\kappa=8.0\times 10^{10}$) and Gullstrand--Painlev\'e ($\kappa=7.5\times 10^{12}$) metric recovery MAE: \texttt{Cholesky-Lapse} reduces $f$-MAE and shift $\beta$-MAE by $2\text{--}4$ orders of magnitude vs.\ \texttt{Adam}/\texttt{SGD}. (b)~Steps to $10^{-6}$ residual ($2.8\text{--}19.6$ vs.\ $425\text{--}623$ for \texttt{Adam}). (c)~Nonlinear near-horizon OOD neural metric recovery ($r\in[2.1,3.5]\,r_s$): \texttt{Cholesky-Lapse(BFGS)} cuts $f$-MAE $4.2\times$ and loss $126\times$ vs.\ \texttt{Adam}, shown alongside the benign-LR $c=0$ ablation.}
+  \label{fig:foliation_bridge}
+\end{figure*}
+
+\begin{table*}[t]
+  \centering
+  \caption{Suite~3 verified 5-seed (\texttt{float64}) 11D metric-discovery results (\texttt{exp3\_foliation\_bridge.json}; 0\% divergence and 100\% strict SPD descent across all Cholesky steps).}
+  \label{tab:exp3_results}
+  \scriptsize
+  \setlength{\tabcolsep}{3.8pt}
+  \renewcommand{\arraystretch}{1.16}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}llccccc@{}}
+    \toprule
+    Sub-Suite & Arm & Final Loss & $f(r)$ MAE & $\beta(r)$ / $g_{rr}$ MAE & Steps ($10^{-6}$ / $10^{-10}$) & Wall (ms) \\
+    \midrule
+    3A-1 Areal & \texttt{SGD} / \texttt{Lapse-GD($P=I$)} & $6.47\times 10^{-3}$ / $4.10\times 10^{-4}$ & $7.44\times 10^{-2}$ / $2.64\times 10^{-2}$ & -- & 800 / 800 & 553 / 472 \\
+    3A-1 Areal & \texttt{Adam} & $1.03\times 10^{-4}$ & $8.19\times 10^{-3}$ & -- & 425.0 / 800 & 585 \\
+    3A-1 Areal & \texttt{Cholesky-Lapse(BFGS)} (grad) & $9.27\times 10^{-11}$ & $2.31\times 10^{-5}$ & -- & 15.4 / 396.6 & 931 \\
+    3A-1 Areal & \texttt{Cholesky-Lapse(GN)} (Jac.) & $\mathbf{7.22\times 10^{-15}}$ & $\mathbf{2.38\times 10^{-6}}$ & -- & \textbf{3.8 / 29.4} & 3932 \\
+    \midrule
+    3A-2 GP & \texttt{SGD} / \texttt{Lapse-GD($P=I$)} & $2.11\times 10^{-2}$ / $4.35\times 10^{-3}$ & $8.63\times 10^{-2}$ / $2.54\times 10^{-2}$ & $4.83\times 10^{-1}$ / $3.58\times 10^{-1}$ & 800 / 800 & 662 / 613 \\
+    3A-2 GP & \texttt{Adam} & $1.18\times 10^{-5}$ & $3.35\times 10^{-3}$ & $1.14\times 10^{-2}$ & 622.8 / 800 & 752 \\
+    3A-2 GP & \texttt{Cholesky-Lapse(BFGS)} (grad) & $1.38\times 10^{-10}$ & $3.17\times 10^{-5}$ & $2.58\times 10^{-4}$ & 19.6 / 650.8 & 1335 \\
+    3A-2 GP & \texttt{Cholesky-Lapse(GN)} (Jac.) & $\mathbf{5.81\times 10^{-15}}$ & $\mathbf{1.76\times 10^{-6}}$ & $\mathbf{2.84\times 10^{-6}}$ & \textbf{2.8 / 3.4} & 7063 \\
+    \midrule
+    3B Neural & \texttt{SGD} & $5.19\times 10^{-3}$ & $0.2026\pm 0.0405$ & $1.0343\pm 0.1418$ & -- & 1393 \\
+    3B Neural & \texttt{Adam} & $3.38\times 10^{-5}$ & $0.1255\pm 0.0561$ & $0.8124\pm 0.1088$ & -- & 1581 \\
+    3B Neural & \texttt{Cholesky-Lapse(Fisher)} & $4.33\times 10^{-4}$ & $0.0885\pm 0.0111$ & $0.7548\pm 0.0602$ & -- & 6886 \\
+    3B Neural & \texttt{Cholesky-Lapse(BFGS)} & $2.67\times 10^{-7}$ & $0.0302\pm 0.0207$ & $0.3343\pm 0.1463$ & -- & 5546 \\
+    3B Neural & \texttt{Cholesky-SPD(BFGS, $c=0$)} & $\mathbf{1.57\times 10^{-7}}$ & $\mathbf{0.0170\pm 0.0169}$ & $\mathbf{0.2649\pm 0.1107}$ & -- & 3813 \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table*}
+
+\subsection{Suite 4: Weight-Space Gauge Fixing and Mode Connectivity}
+\label{subsec:exp4}
+
+Suite~4 (\texttt{run\_gauge.py}, 137 training runs, 46 LMC forks, 15 Git Re-Basin pairs) tests exact function-preserving Balanced-Norm (Coulomb) gauge fixing alongside orbit-orthogonal gradient and step projection (Theorem~\ref{thm:gauge}, Fig.~\ref{fig:gauge}, Table~\ref{tab:exp4_results}). Variants include layer-wise balancing, per-neuron balancing with covariant Adam moment transport, and fan-in/fan-out RMS-scaled balancing. Numerical functional invariance holds across all architectures ($\max|\Delta f| \le 1.35\times 10^{-4}$ on ReLU MLP, $4.42\times 10^{-5}$ on pure-ReLU ConvNet, and $2.71\times 10^{-4}$ on LayerNorm ConvNet via the normalization $\epsilon$ floor):
+\begin{itemize}
+  \item \textbf{4A (Fashion-MNIST 4-Layer ReLU MLP, 5 seeds, 15 ep):} Under standard initialization with AdamW ($88.91\pm 0.41\%$), $14.1\%$ of update energy lies along flat gauge orbits (\texttt{orbit\_frac}$=0.1408$). Equal-Euclidean \texttt{balanced\_neuron\_covariant} lowers neuron imbalance to $0.0001$ and cuts \texttt{orbit\_frac} by $27\times$ ($0.0052$). It slightly reduces accuracy ($88.42\pm 0.39\%$, \texttt{eff\_step\_cv}$=0.395$ vs.\ $0.226$) because of fan-in/fan-out width asymmetry ($784\to 256\to 10$). Scaling by per-neuron RMS (\texttt{balanced\_neuron\_rms}) recovers accuracy ($88.81\pm 0.43\%$) and reaches the lowest layer-wise step-size variance (\texttt{eff\_step\_cv}$=0.185$). Because the RMS gauge intentionally differs from equal-Euclidean AM--GM gauge, it retains raw Euclidean \texttt{imb}$=0.7285$ and \texttt{orbit\_frac}$=0.1260$. Meanwhile, \texttt{orbit\_proj\_grad} leaves AdamW orbit drift unchanged ($0.1422$ vs.\ $0.1408$), confirming Remark~\ref{rem:gauge_caveat}: Adam's $1/\sqrt{\hat{v}_t}$ breaks gradient orthogonality. Post-step \texttt{orbit\_proj\_step} cuts drift by $2.8\times$ ($0.0505$, at $2.8\times$ wall-clock).
+  \item \textbf{Gauge-Imbalanced Initialization Stress Test ($(4, \tfrac{1}{4}, 4)$, exact same $f_\theta(x)$):} Under SGD+Momentum, \texttt{standard} fails at $23.46\pm 16.97\%$ (3/5 seeds NaN). \texttt{orbit\_proj\_step} fails worse ($10.14\pm 0.24\%$, 5/5 NaN) because tangent projection blocks \emph{new} drift without fixing initial distortion. Coulomb gauge fixing rescues SGD across every variant: \texttt{balanced\_layer} reaches $88.08\pm 0.47\%$, \texttt{balanced\_neuron\_covariant} reaches $87.91\pm 0.36\%$, and \texttt{balanced\_neuron\_rms} reaches \textbf{$88.34\pm 0.11\%$} (\texttt{eff\_step\_cv}$=0.288$). Under AdamW, \texttt{balanced\_layer} edges standard ($88.88\pm 0.34\%$ vs.\ $88.68\pm 0.47\%$) and \texttt{balanced\_neuron\_rms} lowers \texttt{eff\_step\_cv} by $4.3\times$ ($0.175$ vs.\ $0.758$).
+  \item \textbf{4B (CIFAR-10 ConvNet, 3 seeds, 15 ep, \texttt{bf16}):} On the \emph{pure-ReLU ConvNet} (exact cross-layer scale symmetry), every gauge-fixing arm beats \texttt{standard} ($69.69\pm 0.60\%$, \texttt{orbit\_frac}$=0.1968$) by $+2.0\%$ to $+2.7\%$. \texttt{balanced\_layer} reaches \textbf{$72.38\pm 1.44\%$} ($+2.69\%$, $19.4\,\mathrm{s}$ vs.\ $23.2\,\mathrm{s}$). \texttt{balanced\_neuron\_covariant} reaches $72.19\pm 2.19\%$ ($+2.50\%$, \textbf{$17\times$ lower} \texttt{orbit\_frac}$=0.0116$). \texttt{orbit\_proj\_step} reaches $71.72\pm 0.70\%$ ($+2.03\%$, $6.4\times$ lower drift). On the \emph{LayerNorm ConvNet} (single-layer radial sphere symmetry, Remark~\ref{rem:gauge_caveat}), \texttt{orbit\_proj\_grad} again leaves radial drift unchanged ($0.1504$). Post-step \texttt{orbit\_proj\_step} cuts radial drift by $6\times$ ($0.0252$) and raises accuracy from $71.22\pm 0.34\%$ to $71.82\pm 1.06\%$, while \texttt{balanced\_sphere\_covariant} cuts drift by $8.6\times$ ($0.0175$, $71.17\pm 1.65\%$).
+  \item \textbf{LMC Forks \& Re-Basin (Mixed Results):} On Fashion-MNIST MLP, direct early-fork barriers are already $0.0000\pm 0.0000$. Git Re-Basin~\cite{ainsworth2023gitrebasin} reduces independent-init barriers from $1.300$ to $0.0000$ (\texttt{standard}, \texttt{balanced\_neuron\_rms}) and from $1.436$ to $0.0048\pm 0.0106$ (\texttt{balanced\_neuron\_covariant}). Applying an exact function-preserving gauge drift $(2.5, 0.4, 2.5)$ to branch~B inflates the interpolation barrier to $+0.2810$ ($0.2442\text{--}0.3174$ across arms). \textbf{Post-hoc Coulomb gauge alignment removes $100\%$ of that barrier ($0.2810 \to 0.0000$)} with zero retraining. On CIFAR-10 without artificial drift, direct fork effects are mixed. \texttt{orbit\_proj\_step} slightly lowers pure-ReLU barrier ($0.1028\pm 0.0799$ vs.\ $0.1130\pm 0.0493$), whereas radial norm constraints on LayerNorm ConvNet increase fork barrier variance ($0.0913\pm 0.1286$ and $0.1347\pm 0.1726$ vs.\ $0.0015\pm 0.0025$).
+\end{itemize}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig5_gauge_lmc.pdf}
+  \caption{Suite~4 (Weight-Space Gauge Fixing \& LMC, \texttt{suite1\_gauge\_fixing.json}). (a)~Gauge-imbalanced SGD rescue ($(4,\frac{1}{4},4)$, 5 seeds): \texttt{standard} ($23.5\%$) and \texttt{orbit\_proj\_step} ($10.1\%$) collapse, whereas Coulomb gauge fixing rescues SGD to $88.3\%$. (b)~Post-hoc Coulomb gauge alignment removes $100\%$ of artificial gauge-drifted LMC loss barriers ($0.244\text{--}0.317 \to 0.000$) with zero retraining. (c)~CIFAR-10 Pure-ReLU ConvNet (3 seeds): gauge fixing lifts accuracy $+2.0\text{--}2.7\%$ while cutting gauge-orbit update energy up to $17\times$.}
+  \label{fig:gauge}
+\end{figure*}
+
+\begin{table*}[t]
+  \centering
+  \caption{Suite~4 verified multi-seed Gauge-Fixing \& LMC results (\texttt{suite1\_gauge\_fixing.json}; $\mathrm{mean}\pm\mathrm{std}$ across 5 seeds on FMNIST MLP, 3 seeds on CIFAR-10 ConvNet).}
+  \label{tab:exp4_results}
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.15}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}llccccc@{}}
+    \toprule
+    Setting & Arm & Val Acc (\%) & Orbit Frac & Eff.\ Step CV & Direct / Drifted $\to$ Post-Hoc LMC & Wall (s) \\
+    \midrule
+    FMNIST AdamW Std & \texttt{standard} & $88.91\pm 0.41$ & $0.1408$ & $0.226$ & $0.000$ / $0.281 \to 0.000$ & $4.9$ \\
+    FMNIST AdamW Std & \texttt{balanced\_neuron\_cov} & $88.42\pm 0.39$ & $\mathbf{0.0052}$ & $0.395$ & $0.000$ / $0.254 \to 0.000$ & $6.1$ \\
+    FMNIST AdamW Std & \texttt{balanced\_neuron\_rms} & $88.81\pm 0.43$ & $0.1260$ & $\mathbf{0.185}$ & $0.000$ / $0.317 \to 0.000$ & $6.7$ \\
+    FMNIST AdamW Std & \texttt{orbit\_proj\_grad} / \texttt{step} & $88.92$ / $88.61$ & $0.1422$ / $0.0505$ & $0.224$ / $0.275$ & $0.000$ / $0.244 \to 0.000$ & $12.6$ / $13.8$ \\
+    \midrule
+    FMNIST SGD Imbal. & \texttt{standard} (3/5 NaN) & $23.46\pm 16.97$ & $0.2233$ & NaN & -- & $1.5$ \\
+    FMNIST SGD Imbal. & \texttt{orbit\_proj\_step} (5/5 NaN) & $10.14\pm 0.24$ & $0.0361$ & NaN & -- & $3.0$ \\
+    FMNIST SGD Imbal. & \texttt{balanced\_layer} & $88.08\pm 0.47$ & $0.0304$ & $0.609$ & -- & $3.3$ \\
+    FMNIST SGD Imbal. & \texttt{balanced\_neuron\_rms} & $\mathbf{88.34\pm 0.11}$ & $0.1773$ & $\mathbf{0.288}$ & -- & $6.3$ \\
+    \midrule
+    CIFAR-10 ReLU Conv & \texttt{standard} & $69.69\pm 0.60$ & $0.1968$ & $0.365$ & $0.1130\pm 0.0493$ & $23.2$ \\
+    CIFAR-10 ReLU Conv & \texttt{balanced\_layer} & $\mathbf{72.38\pm 1.44}$ & $0.0723$ & $0.467$ & -- & $19.4$ \\
+    CIFAR-10 ReLU Conv & \texttt{balanced\_neuron\_cov} & $72.19\pm 2.19$ & $\mathbf{0.0116}$ & $0.411$ & $0.1324\pm 0.0342$ & $20.4$ \\
+    CIFAR-10 ReLU Conv & \texttt{orbit\_proj\_step} & $71.72\pm 0.70$ & $0.0307$ & $0.349$ & $\mathbf{0.1028\pm 0.0799}$ & $28.7$ \\
+    \midrule
+    CIFAR-10 LN Conv & \texttt{standard} & $71.22\pm 0.34$ & $0.1504$ & $0.325$ & $\mathbf{0.0015\pm 0.0025}$ & $35.6$ \\
+    CIFAR-10 LN Conv & \texttt{balanced\_sphere\_cov} & $71.17\pm 1.65$ & $\mathbf{0.0175}$ & $0.392$ & $0.0913\pm 0.1286$ & $43.7$ \\
+    CIFAR-10 LN Conv & \texttt{orbit\_proj\_grad} / \texttt{step} & $70.86$ / $\mathbf{71.82}$ & $0.1504$ / $0.0252$ & $0.329$ / $0.431$ & -- / $0.1347\pm 0.1726$ & $46.9$ / $36.8$ \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table*}
+
+\subsection{Suite 5: Fermionic Slater Repulsion in Sparse MoE and Attention}
+\label{subsec:exp5}
+
+Suite~5 (\texttt{run\_fermionic\_moe.py}) trains a 4-layer causal Sparse Top-2 MoE Transformer ($d_{\mathrm{model}}=128$, 8 experts/layer, 4 heads/layer, context $T=128$) on TinyShakespeare across 4 seeds $\times$ 450 steps ($\sim 3.7\mathrm{M}$ tokens). It applies exact L2-normalized Slater log-det repulsion~\eqref{eq:slater_loss} ($\epsilon=10^{-2}$, Cholesky SPD log-det; Fig.~\ref{fig:moe} and Table~\ref{tab:exp5_results}). The seven-arm factorial ablation separates \emph{routing balance} from \emph{functional representation diversity}:
+\begin{itemize}
+  \item \textbf{Switch LB Alone Leaves Redundancy:} \texttt{unreg\_moe} shows $3.1\%$ dead experts ($<2.5\%$ load), high expert cosine similarity ($0.219\pm 0.006$), and effective rank $7.79/8.0$. Adding Switch auxiliary load balancing~\cite{fedus2021switch} (\texttt{switch\_lb}) eliminates dead experts ($0.0\%$, $H_{\mathrm{route}}=0.996$), but leaves experts nearly as correlated (\texttt{expCos}$=0.204\pm 0.008$, \texttt{eRank}$=7.81$).
+  \item \textbf{Slater Repulsion Drives Near-Orthogonality:} \texttt{fermi\_expert} lowers \texttt{expCos} by \textbf{$3.5\times$} ($0.219 \to 0.062\pm 0.004$) and raises \texttt{eRank} to $7.99\pm 0.00$ (near the theoretical maximum $8.0$). \texttt{fermi\_attn} reduces attention \texttt{headCos} by \textbf{$1.8\times$} ($0.244 \to 0.136\pm 0.014$, \texttt{hRank}$=3.96/4.0$). As a negative finding, expert-output repulsion alone leaves $2.3\%$ dead experts ($H_{\mathrm{route}}=0.936$).
+  \item \textbf{Pure-Fermionic Dual Repulsion \& Combined Configuration:} Adding router-niche Slater repulsion alongside expert repulsion (\texttt{fermi\_dual\_pure}, \emph{zero} Switch loss) eliminates $100\%$ of dead experts ($0.0\%$, $H_{\mathrm{route}}=0.973$, \texttt{eRank}$=7.99$, \texttt{expCos}$=0.063$). Combining Switch load balancing with Fermionic expert and attention repulsion (\texttt{switch\_plus\_fermi\_both}) gives the lowest validation loss ($1.8794\pm 0.0162$, $\mathrm{bpc}=2.7114$), highest accuracy ($43.78\pm 0.34\%$), $0.0\%$ dead experts, \texttt{eRank}$=7.99$, \texttt{expCos}$=0.065$ ($3.4\times$ lower), and \texttt{headCos}$=0.146$ ($1.7\times$ lower). While the representation-diversity gains exceed $20\sigma$, the validation-loss difference ($-0.0132$ nats vs.\ \texttt{unreg\_moe}, $-0.0094$ vs.\ \texttt{switch\_lb}) lies within roughly $1$ seed std at 450 steps and adds $4.1\times$ wall-clock overhead ($34.0\,\mathrm{s}$ vs.\ $8.3\,\mathrm{s}$; $2.0\times$ for \texttt{switch\_plus\_fermi\_exp} at $16.5\,\mathrm{s}$).
+\end{itemize}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig6_fermionic_moe.pdf}
+  \caption{Suite~5 (Fermionic Slater Log-Det Repulsion on TinyShakespeare Sparse Top-2 MoE, 4 seeds, \texttt{suite2\_fermionic\_moe.json}). (a)~Mean pairwise $|\cos|$ similarity: \texttt{switch\_lb} leaves expert redundancy ($0.204$), whereas Slater repulsion cuts expert cosine $3.5\times$ ($0.062\text{--}0.065$, $\mathrm{eRank}=7.99/8.0$) and attention cosine $1.8\times$ ($0.136\text{--}0.146$). (b)~Validation cross-entropy across all 7 arms (\texttt{switch\_plus\_fermi\_both} lowest at $1.8794\pm 0.0162$, within $\sim 1\sigma$ at 450 steps). (c)~Dead-expert rate and routing entropy: pure-fermionic \texttt{fermi\_dual\_pure} eliminates dead experts ($0.0\%$) without Switch loss.}
+  \label{fig:moe}
+\end{figure*}
+
+\begin{table*}[t]
+  \centering
+  \caption{Suite~5 verified 4-seed Sparse Top-2 MoE Transformer results on TinyShakespeare (\texttt{suite2\_fermionic\_moe.json}; 0 NaNs across all 28 runs).}
+  \label{tab:exp5_results}
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.15}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}lcccccccc@{}}
+    \toprule
+    Arm & Val Loss (nats) & Val Acc (\%) & $H_{\mathrm{route}}$ & Dead ($<2.5\%$) & Exp.\ eRank & Exp.\ $|\cos|$ & Head $|\cos|$ & Wall (s) \\
+    \midrule
+    \texttt{unreg\_moe} & $1.8926\pm 0.0075$ & $43.45\pm 0.11$ & $0.938\pm 0.010$ & $3.1\%$ & $7.79\pm 0.01$ & $0.219\pm 0.006$ & $0.244\pm 0.016$ & $8.3$ \\
+    \texttt{switch\_lb} & $1.8888\pm 0.0105$ & $43.52\pm 0.20$ & $\mathbf{0.996\pm 0.002}$ & $\mathbf{0.0\%}$ & $7.81\pm 0.01$ & $0.204\pm 0.008$ & $0.242\pm 0.010$ & $\mathbf{8.1}$ \\
+    \texttt{fermi\_expert} & $1.8907\pm 0.0163$ & $43.53\pm 0.37$ & $0.936\pm 0.008$ & $2.3\%$ & $\mathbf{7.99\pm 0.00}$ & $\mathbf{0.062\pm 0.004}$ & $0.251\pm 0.017$ & $14.3$ \\
+    \texttt{fermi\_attn} & $1.8885\pm 0.0123$ & $43.54\pm 0.26$ & $0.937\pm 0.008$ & $3.1\%$ & $7.80\pm 0.01$ & $0.212\pm 0.009$ & $\mathbf{0.136\pm 0.014}$ & $12.5$ \\
+    \texttt{fermi\_dual\_pure} & $1.8927\pm 0.0098$ & $43.39\pm 0.24$ & $0.973\pm 0.009$ & $\mathbf{0.0\%}$ & $\mathbf{7.99\pm 0.00}$ & $0.063\pm 0.003$ & $0.270\pm 0.010$ & $25.2$ \\
+    \texttt{switch\_plus\_fermi\_exp} & $1.8861\pm 0.0121$ & $43.60\pm 0.23$ & $0.995\pm 0.000$ & $\mathbf{0.0\%}$ & $\mathbf{7.99\pm 0.00}$ & $0.065\pm 0.003$ & $0.251\pm 0.010$ & $16.5$ \\
+    \texttt{switch\_plus\_fermi\_both} & $\mathbf{1.8794\pm 0.0162}$ & $\mathbf{43.78\pm 0.34}$ & $\mathbf{0.996\pm 0.001}$ & $\mathbf{0.0\%}$ & $\mathbf{7.99\pm 0.00}$ & $0.065\pm 0.001$ & $0.146\pm 0.016$ & $34.0$ \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table*}
+
+\subsection{Suite 6: Renormalization Group Spectral Relevance Pruning}
+\label{subsec:exp6}
+
+Suite~6 (\texttt{run\_rg\_pruning.py}, 512 runs across 4 settings $\times$ 8 methods $\times$ 4 sparsities, plus prime-stride-131 Conv2d patch sampling in \texttt{run\_rg\_cifar\_fix.py}) tests Wilsonian block-spin coarse-graining across $\{50\%, 70\%, 85\%, 90\%\}$ sparsity (Fig.~\ref{fig:rg} and Table~\ref{tab:exp6_results}). We sort calibration samples by class label $y_{\mathrm{cal}}$ and block-average groups of size $B=8$ to form UV ($\mathbf{A}_{\mathrm{UV}}, \mathbf{D}_{\mathrm{UV}}$) and IR ($\mathbf{A}_{\mathrm{IR}}, \mathbf{D}_{\mathrm{IR}}$) activations and output sensitivities. (This uses supervised calibration labels like Taylor saliency, whereas Magnitude and Wanda are label-free.) Each UV singular mode $k$ receives the normalized RG survival ratio
+\begin{equation}
+  r_k = \frac{E_k^{\mathrm{IR}} / \sum_j E_j^{\mathrm{IR}}}{E_k^{\mathrm{UV}} / \sum_j E_j^{\mathrm{UV}}},
+  \label{eq:rg_survival}
+\end{equation}
+which separates coherent macroscopic relevant modes ($r_k > 1$) from decaying UV fluctuations ($r_k < 1$). This gives the exact scale-gauge-invariant bilinear score $|W_{ij}| s_{\mathrm{out},i} s_{\mathrm{in},j}$ (\texttt{rg\_flow}) and its UV--IR blend (\texttt{rg\_hybrid}), tested against forward-only \texttt{rg\_act} and pure-UV ablations (\texttt{uv\_wanda}, \texttt{uv\_bilinear}):
+\begin{itemize}
+  \item \textbf{Depth RG Filtering Signature:} Across hidden layers, $E_{\mathrm{IR}}/E_{\mathrm{UV}}$ rises monotonically on Fashion-MNIST MLP ($0.627 \to 0.656 \to 0.799 \to 0.889$) while UV effective rank drops $7.4\times$ ($346.1 \to 46.7$). On CIFAR-10 ConvNet, $E_{\mathrm{IR}}/E_{\mathrm{UV}}$ rises monotonically across all feature layers (\texttt{conv1} $0.410 \to$ \texttt{conv2} $0.465 \to$ \texttt{conv3} $0.538 \to$ \texttt{conv4} $0.617 \to$ \texttt{fc1} $0.884$) before dipping at the final logit projection (\texttt{fc2} $0.711$). Hidden depth therefore filters UV nuisance modes progressively ($\sim 1.5\text{--}15\%$ relevant modes with $r_k > 1$).
+  \item \textbf{6A (Standard FMNIST MLP, 5 seeds, dense $89.57\%$):} At $90\%$ global sparsity, \texttt{rg\_act} achieves the highest zero-shot accuracy ($57.01\pm 5.30\%$). It beats \texttt{uv\_wanda} ($55.87\%$), \texttt{magnitude} ($48.28\pm 6.48\%$, $+8.73\%$), and \texttt{taylor\_molchanov} ($40.62\pm 4.80\%$, $+16.39\%$). At $50\%$, \texttt{rg\_hybrid} leads zero-shot ($89.02\pm 0.26\%$ vs.\ $88.99\%$ magnitude and $86.39\%$ Taylor). After 5-epoch masked fine-tuning at $90\%$, the top methods cluster closely ($88.10\text{--}88.27\%$). Scoring overhead is $0.60\text{--}0.65\,\mathrm{s}$ vs.\ $0.002\,\mathrm{s}$ (magnitude) and $0.18\,\mathrm{s}$ (Taylor).
+  \item \textbf{6C (Gauge-Imbalanced FMNIST MLP, exact same $89.57\%$ function under $(4, \tfrac{1}{4}, 4)$, 5 seeds):} Gauge-variant \texttt{magnitude} collapses to \textbf{$10.00\pm 0.00\%$ zero-shot and fine-tuned} across all sparsities $50\text{--}90\%$. Forward-only \texttt{uv\_wanda} and \texttt{rg\_act} also collapse to $10.00\%$ at $70\text{--}90\%$. By contrast, exact ReLU scale-gauge-invariant bilinear RG scores preserve accuracy. \texttt{rg\_flow} leads at $70\%$ ($84.41\pm 2.48\%$ ZS / $88.96\pm 0.17\%$ FT, beating Taylor's $73.12\%$ ZS by \textbf{$+11.29\%$} and magnitude by \textbf{$+74.41\%$}). \texttt{rg\_hybrid} leads at $50\%$ ($89.05\%$ ZS) and $85\%$ ($64.54\pm 6.71\%$ ZS, $+10.98\%$ over Taylor).
+  \item \textbf{6B (CIFAR-10 LayerNorm ConvNet, 3 seeds, dense $71.36\%$; Global Pitfall \& Layer-Wise Fix):} Under \emph{global} thresholding on normalized ConvNets, per-pixel \texttt{Conv2d} backward gradients scale as $\mathcal{O}(1/(H_\ell W_\ell))$ relative to FC layers. Global bilinear criteria (\texttt{uv\_bilinear}, \texttt{rg\_flow}, \texttt{rg\_hybrid}) therefore over-prune early conv layers at $85\text{--}90\%$ ($10.00\%$ at $90\%$ global), while global \texttt{magnitude} ($61.04\%$ FT at $90\%$) stays strongest. Switching to \emph{layer-wise} pruning removes this spatial-multiplicity failure. At $90\%$ layer-wise, \texttt{rg\_hybrid} ($11.51\%$ ZS / $50.02\pm 3.53\%$ FT) and \texttt{uv\_bilinear}/\texttt{uv\_wanda} ($50.31\%$ FT) beat both \texttt{magnitude} ($9.63\%$ ZS / $49.77\pm 2.24\%$ FT) and \texttt{taylor\_molchanov} ($10.75\%$ ZS / $46.88\pm 6.49\%$ FT). At $50\%/70\%$, \texttt{magnitude} still leads layer-wise FT ($71.28\%/68.67\%$) and \texttt{taylor\_molchanov} leads $50\%$ layer-wise ZS ($49.23\%$).
+\end{itemize}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig7_rg_pruning.pdf}
+  \caption{Suite~6 (Renormalization Group Spectral Relevance Pruning, \texttt{suite3\_rg\_pruning.json}). (a)~Standard FMNIST MLP (5 seeds): \texttt{rg\_act} leads zero-shot at $90\%$ sparsity ($57.0\%$ vs.\ $48.3\%$ magnitude, $40.6\%$ Taylor). (b)~Gauge-imbalanced FMNIST MLP (exact same function under $(4,\frac{1}{4},4)$): \texttt{magnitude} and forward-only criteria collapse to $10.0\%$, whereas gauge-invariant \texttt{rg\_flow} ($84.4\%$ at $70\%$) and \texttt{rg\_hybrid} ($64.5\%$ at $85\%$) beat Taylor by $+11\%$ zero-shot. (c)~Depth RG signature: $E_{\mathrm{IR}}/E_{\mathrm{UV}}$ rises monotonically across hidden layers while FMNIST UV effective rank drops $346 \to 47$.}
+  \label{fig:rg}
+\end{figure*}
+
+\begin{table*}[t]
+  \centering
+  \caption{Suite~6 verified multi-seed RG Spectral Pruning results (\texttt{suite3\_rg\_pruning.json}; zero-shot / post-5-epoch masked FT test accuracy in \%).}
+  \label{tab:exp6_results}
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.15}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}llcccccc@{}}
+    \toprule
+    Setting (Dense Acc) & Sparsity & \texttt{magnitude} & \texttt{taylor\_molchanov} & \texttt{uv\_wanda} & \texttt{uv\_bilinear} & \texttt{rg\_act} & \texttt{rg\_flow} / \texttt{rg\_hybrid} \\
+    \midrule
+    6A FMNIST Std ($89.6\%$) & 50\% & $89.0$ / $\mathbf{89.4}$ & $86.4$ / $89.2$ & $88.6$ / $89.3$ & $89.0$ / $89.3$ & $89.0$ / $89.3$ & $88.8$ / $\mathbf{89.0}$ (FT $89.2$) \\
+    6A FMNIST Std ($89.6\%$) & 70\% & $\mathbf{84.4}$ / $\mathbf{89.4}$ & $73.1$ / $89.0$ & $82.9$ / $89.2$ & $83.9$ / $89.2$ & $83.1$ / $89.2$ & $82.4$ / $83.7$ (FT $89.2$) \\
+    6A FMNIST Std ($89.6\%$) & 90\% & $48.3$ / $\mathbf{88.3}$ & $40.6$ / $87.2$ & $55.9$ / $87.5$ & $46.2$ / $88.2$ & $\mathbf{57.0}$ / $86.6$ & $41.5$ / $44.8$ (FT $88.1$) \\
+    \midrule
+    6C FMNIST Imbal.\ ($89.6\%$) & 50\% & $10.0$ / $10.0$ & $86.4$ / $88.8$ & $10.9$ / $82.1$ & $89.0$ / $88.8$ & $13.8$ / $81.9$ & $88.9$ / $\mathbf{89.1}$ (FT $\mathbf{88.9}$) \\
+    6C FMNIST Imbal.\ ($89.6\%$) & 70\% & $10.0$ / $10.0$ & $73.1$ / $88.7$ & $10.0$ / $11.9$ & $84.0$ / $88.9$ & $10.0$ / $21.1$ & $\mathbf{84.4}$ / $84.1$ (FT $\mathbf{89.0}$) \\
+    6C FMNIST Imbal.\ ($89.6\%$) & 85\% & $10.0$ / $10.0$ & $53.6$ / $88.3$ & $10.0$ / $10.0$ & $64.1$ / $88.7$ & $10.0$ / $10.0$ & $62.4$ / $\mathbf{64.5}$ (FT $\mathbf{88.7}$) \\
+    6C FMNIST Imbal.\ ($89.6\%$) & 90\% & $10.0$ / $10.0$ & $40.6$ / $87.7$ & $10.0$ / $10.0$ & $\mathbf{46.2}$ / $\mathbf{88.4}$ & $10.0$ / $10.0$ & $43.4$ / $45.4$ (FT $88.3$) \\
+    \midrule
+    6B CIFAR Global ($71.4\%$) & 90\% & $12.9$ / $\mathbf{61.0}$ & $\mathbf{14.8}$ / $55.3$ & $9.0$ / $56.7$ & $10.0$ / $10.0$ & $10.7$ / $55.2$ & $10.0$ / $10.0$ (spatial scale) \\
+    6B CIFAR Layerw.\ ($71.4\%$) & 50\% & $44.4$ / $\mathbf{71.3}$ & $\mathbf{49.2}$ / $70.3$ & $46.3$ / $71.0$ & $46.1$ / $70.5$ & $42.2$ / $70.8$ & $41.7$ / $46.6$ (FT $70.5$) \\
+    6B CIFAR Layerw.\ ($71.4\%$) & 85\% & $10.6$ / $\mathbf{60.3}$ & $10.7$ / $57.8$ & $13.5$ / $59.5$ & $\mathbf{15.2}$ / $59.9$ & $11.4$ / $57.0$ & $13.8$ / $13.9$ (FT $60.2$) \\
+    6B CIFAR Layerw.\ ($71.4\%$) & 90\% & $9.6$ / $49.8$ & $10.7$ / $46.9$ & $9.3$ / $\mathbf{50.3}$ & $11.4$ / $\mathbf{50.3}$ & $10.2$ / $47.9$ & $9.9$ / $\mathbf{11.5}$ (FT $50.0$) \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table*}
+
+\section{Discussion, Limitations, and Conclusion}
+\label{sec:conclusion}
+
+\subsection{What Formal Verification Establishes and What It Does Not}
+Machine-checking 57 theorems in Lean~4 removes algebraic ambiguity from the core operators. Skew-symmetric drift preserves stationary points. Cayley transforms are strictly orthogonal. Strang-split conformal leapfrog contracts phase-space volume independently of curvature. Balanced-norm gauge fixing uniquely minimizes weight-decay energy along exact ReLU orbits. L2-normalized Gram determinants bound representation diversity in $[0,1]$. Foliation lapse $N(g)$ bounds gradient step speed strictly below $c^{-1/2}$ while preserving Cholesky SPD descent. Formalization also exposes the exact domain boundaries of each result (Remarks~\ref{rem:mag_caveat}--\ref{rem:fermi_caveat}), showing where naive discrete translations break down.
+
+\subsection{Empirical Synthesis and Practical Guidelines}
+Across 186 optimizer-dynamics arm-groups and 677 structural-geometry runs, our ablation-controlled benchmarks separate settings where physics-informed operators win from regimes where standard baselines remain preferable:
+\begin{enumerate}
+  \item \textbf{Where Physics-Informed Operators Win:}
+    (i)~\emph{Non-reversible sampling} when $J$ couples slow and fast modes ($12.0\times$ faster equilibration, $5.7\times$ lower IACT in Suite~1A).
+    (ii)~\emph{Super-critical learning-rate training} without normalization layers. \texttt{FLASO} eliminates the $100\%$ divergence of unthrottled momentum and CSL and the $33\%$ divergence of cap-matched clipping on Fashion-MNIST at zero overhead. It also achieves the highest accuracy on CIFAR-10 at $8\times$ LR ($70.52\%$ vs.\ $63.54\%$ for \texttt{AdamW}) with $2.3\text{--}4.4\times$ flatter Hessian trace (Suite~2).
+    (iii)~\emph{Ill-conditioned coupled scientific ML} ($\kappa > 10^{10}$), where \texttt{Cholesky-Lapse} reduces steps by $20\text{--}200\times$ and cuts OOD curved-spacetime metric error by $4.2\times$ relative to \texttt{Adam} (Suite~3).
+    (iv)~\emph{Unnormalized scale-invariant networks and gauge-distorted checkpoints}, where Coulomb gauge fixing rescues imbalanced SGD ($23.5\% \to 88.3\%$), improves pure-ReLU CIFAR-10 accuracy by $+2.0\text{--}2.7\%$, and removes $100\%$ of artificial gauge-drifted LMC barriers post hoc (Suite~4).
+    (v)~\emph{MoE and attention representation collapse}, where L2-normalized Slater log-det repulsion lowers expert cosine by $3.5\times$ (\texttt{eRank}$=7.99/8.0$) and attention cosine by $1.8\times$, and dual expert+router repulsion gives $0\%$ dead experts without Switch loss (Suite~5).
+    (vi)~\emph{Gauge-invariant pruning}, where bilinear RG scores survive extreme scale distortion ($84.4\%$ vs.\ $10.0\%$ magnitude collapse at $70\%$ sparsity, Suite~6C).
+  \item \textbf{Negative Findings and Where Standard Baselines Win:}
+    (i)~Coordinate-blind fixed-block skew $J$ hurts deterministic momentum on narrow ravines and CIFAR-10 (Suite~1B/1C). Gradient-aligned Cayley adds $3.4\times$ wall-clock overhead for a modest $+0.28\%$ CIFAR-10 gain.
+    (ii)~At well-tuned moderate learning rates, \texttt{AdamW} remains stronger in raw accuracy on separable quadratics (2A) and Fashion-MNIST (2B), and faster on well-behaved neural tasks (the Suite~3B $c=0$ ablation shows mild damping from $N(g)<1$ at benign LR).
+    (iii)~On LayerNorm ConvNets, radial gauge constraints can increase direct LMC fork variance (Suite~4B). On short 450-step MoE runs, Slater repulsion's validation-loss improvement sits within roughly $1\sigma$ at $2\text{--}4\times$ wall-clock cost (Suite~5).
+    (iv)~On normalized ConvNets under global pruning, $\mathcal{O}(1/(H_\ell W_\ell))$ conv gradient scaling breaks global bilinear RG scores. Simple \texttt{magnitude} pruning remains strongest globally unless thresholding is applied layer-wise (Suite~6B).
+\end{enumerate}
+
+\subsection{Limitations and Outlook}
+Four limitations bound this study. First, dense Cholesky preconditioning scales as $\mathcal{O}(d^2\text{--}d^3)$ and requires Kronecker or low-rank factorization for billion-parameter networks. Second, our benchmarks test small-to-medium vision, physics-discovery, and character-level MoE models rather than frontier-scale pretraining. Third, continuous gauge-fixing operators must match each architecture's exact symmetry group because residual skips and normalization layers alter the symmetry algebra. Fourth, class-ordered spectral coarse-graining is a supervised operational proxy for Wilsonian RG rather than an exact field-theoretic flow.
+
+\subsection{Conclusion}
+Physics-informed optimization geometry works best when stripped of loose cosmological rhetoric and tested under dual discipline: formal proof of exact invariants and ablation-controlled empirical measurement. We pair a 57-theorem Lean~4 library with explicit 11D and 5D epistemic boundaries, including the refutation of the classical-SGD $g^{(2)}(0)$ fallacy, and six multi-seed GPU suites that report gains, overheads, and negative results alike. Together, these artifacts provide a reproducible template for separating provable geometric structure from speculative physical analogy.
+
+\section*{Acknowledgments}
+All Lean~4 proofs (\texttt{CosmicLossGeometry}) and numerical/GPU verification scripts are archived alongside this manuscript for full reproducibility.
+
+\printbibliography
+
+\end{document}

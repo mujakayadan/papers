@@ -1,0 +1,20 @@
+{
+    "slug": "physics-informed-optimization-geometry",
+    "kind": "paper",
+    "title": "Physics-Informed Optimization Geometry: Machine-Checked Invariants, Symplectic-Foliation Dynamics, and Empirical Benchmarks",
+    "date": "2026-12",
+    "authors": [
+        "Muja Kayadan"
+    ],
+    "tags": [
+        "Optimization",
+        "Lean 4",
+        "Physics-Informed ML",
+        "Symplectic",
+        "Gauge Theory",
+        "MoE"
+    ],
+    "repoUrl": "https://github.com/mujakayadan/papers",
+    "bibtexKey": "kayadan2026optimization",
+    "doi": "10.5281/zenodo.25536964"
+}
